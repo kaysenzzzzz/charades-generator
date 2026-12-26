@@ -10,7 +10,7 @@ const DIST = path.join(__dirname, 'dist');
 const SITE_URL = (process.env.SITE_URL || 'https://kaysenzzzzz.github.io/charades-generator').replace(/\/+$/, '');
 const BASE_PATH = (process.env.BASE_PATH ?? '/charades-generator').replace(/\/+$/, '');
 const LASTMOD = '2026-12-26';
-const ASSET_VER = '3';
+const ASSET_VER = '4';
 const TOTAL_EN = WORDS_EN.length;
 
 function esc(s) {

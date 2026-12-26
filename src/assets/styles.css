@@ -182,7 +182,7 @@ img { max-width: 100%; height: auto; display: block; }
   color: var(--ink-muted);
 }
 .lang-switcher a.active, .lang-switcher a:hover {
-  background: var(--ink);
+  background: var(--primary);
   color: #fff;
   text-decoration: none;
 }
@@ -346,9 +346,9 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .pill-btn:hover { background: var(--bg-subtle); }
 .pill-btn.active {
-  background: var(--ink);
+  background: var(--primary);
   color: #fff;
-  border-color: var(--ink);
+  border-color: var(--primary);
 }
 
 /* Stage Grid: Card + Timer/Scoreboard */
@@ -788,13 +788,13 @@ img { max-width: 100%; height: auto; display: block; }
   height: 66px;
   border-radius: 50%;
   border: 4px solid #fff;
-  background: var(--ink);
-  color: #fff;
+  background: #18181b;
+  color: #ffffff;
   font-weight: 900;
   font-size: 0.82rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
   z-index: 5;
   transition: transform 0.1s;
 }
