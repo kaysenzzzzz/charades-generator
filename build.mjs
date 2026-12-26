@@ -240,7 +240,6 @@ function renderGeneratorWidget({ lang = 'en', defaultCategories = null, defaultD
 
   const configPayload = {
     lang,
-    words,
     categories,
     ui,
     defaultCategories: defaultCategories || categories.map(c => c.id),
@@ -526,6 +525,35 @@ function buildLocalizedHome(lang) {
     </div>
   </section>
 
+  <section class="content-section" aria-labelledby="scenarios-heading">
+    <div class="section-header">
+      <h2 id="scenarios-heading">Charades Generator Tips for Every Party &amp; Crowd Size</h2>
+      <p>Tailor your charades generator settings to match your guests, room layout, and energy level.</p>
+    </div>
+    <div class="card-grid-2">
+      <article class="info-card">
+        <h3>🏡 Family Game Night &amp; Mixed Ages (4–10 Players)</h3>
+        <p>When grandparents, parents, and kids play together, select Kids Friendly, Animals, Everyday Actions, and Food &amp; Cooking with Easy or Medium difficulty. Set the round timer to 90 seconds so younger actors have plenty of breathing room, and turn on Show Acting Hint whenever a child wants a gentle physical clue without giving away the answer. Pairing an adult with a younger child as a two-person mime team keeps everyone laughing and involved from the very first turn.</p>
+      </article>
+      <article class="info-card">
+        <h3>🥂 New Year Eve &amp; Adult House Parties (6–16 Players)</h3>
+        <p>For lively evening gatherings and holiday countdowns, switch to Team Party Mode with 2 to 4 teams and combine Movies &amp; TV, Holidays &amp; New Year, and Hard &amp; Funny prompts. A crisp 60-second timer with audio beeps builds instant suspense as the final five seconds tick down. Add five or ten custom inside jokes from your friend group using the Custom Words drawer so surprise prompts appear throughout the night.</p>
+      </article>
+      <article class="info-card">
+        <h3>💻 Remote Zoom, Discord &amp; Office Team Building</h3>
+        <p>Running a virtual icebreaker takes less than a minute with our online charades generator. Ask the active player to pin their camera, mute their microphone to avoid accidental hints, and pull up Fullscreen Card mode on a phone beside their monitor. Teammates shout guesses or type rapidly in chat while the host tracks points on the live scoreboard — no extra browser extensions, logins, or paid subscriptions required.</p>
+      </article>
+      <article class="info-card">
+        <h3>🏫 Classrooms, ESL Practice &amp; Screen-Free Events</h3>
+        <p>Teachers and ESL instructors use charades to reinforce action verbs, professions, everyday objects, and descriptive vocabulary through total physical response. Click Print A4 Cards to export a clean, dashed cut-out grid of 24 randomized prompts ready for small-group stations, summer camps, or rainy-day classroom brain breaks.</p>
+      </article>
+    </div>
+    <figure style="margin:20px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;text-align:center;">
+      <img src="${assetUrl('og-image.png')}" alt="CharadesFlow free online charades generator interface preview with random word card and 60 second round timer" width="1200" height="630" loading="lazy" style="border-radius:12px;margin:0 auto;max-width:760px;width:100%;height:auto;">
+      <figcaption style="margin-top:8px;font-size:0.86rem;color:var(--ink-soft);">CharadesFlow free online charades generator featuring curated categories, acting hints, audio round timer, and live team scoreboard.</figcaption>
+    </figure>
+  </section>
+
   <section class="content-section" aria-labelledby="gestures-heading">
     <div class="section-header">
       <h2 id="gestures-heading">${esc(t.sections.gesturesTitle)}</h2>
@@ -556,7 +584,7 @@ function buildLocalizedHome(lang) {
       makeFaqSchema(t.sections.faqs),
     ],
     bodyHtml,
-    extraScripts: `<script src="${assetUrl('app.js')}" defer></script>`,
+    extraScripts: `<script src="${assetUrl(`words-${lang}.js`)}" defer></script>\n  <script src="${assetUrl('app.js')}" defer></script>`,
   });
 }
 
@@ -651,7 +679,7 @@ function buildSpecialtyPage(page) {
       makeFaqSchema(page.faqs),
     ],
     bodyHtml,
-    extraScripts: `<script src="${assetUrl('app.js')}" defer></script>`,
+    extraScripts: `<script src="${assetUrl('words-en.js')}" defer></script>\n  <script src="${assetUrl('app.js')}" defer></script>`,
   });
 }
 
@@ -1001,6 +1029,16 @@ function runBuild() {
     if (fs.existsSync(src)) {
       fs.copyFileSync(src, path.join(DIST, 'assets', file));
     }
+  }
+
+  // Emit external word deck scripts to keep HTML lean & fast
+  for (const lang of LOCALES) {
+    const wordsData = getWordsForLocale(lang);
+    fs.writeFileSync(
+      path.join(DIST, 'assets', `words-${lang}.js`),
+      `window.__CHARADES_WORDS__=${JSON.stringify(wordsData)};\n`,
+      'utf8'
+    );
   }
 
   const allUrls = [];

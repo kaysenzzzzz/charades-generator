@@ -4,7 +4,7 @@
   if (!cfgEl) return;
 
   const CONFIG = JSON.parse(cfgEl.textContent || '{}');
-  const WORDS = CONFIG.words || [];
+  const WORDS = window.__CHARADES_WORDS__ || CONFIG.words || [];
   const CATEGORIES = CONFIG.categories || [];
   const UI = CONFIG.ui || {};
   const STORAGE_KEY = `charadesflow_state_v1_${CONFIG.lang || 'en'}`;
