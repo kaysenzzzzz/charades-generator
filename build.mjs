@@ -10,7 +10,7 @@ const DIST = path.join(__dirname, 'dist');
 const SITE_URL = (process.env.SITE_URL || 'https://kaysenzzzzz.github.io/charades-generator').replace(/\/+$/, '');
 const BASE_PATH = (process.env.BASE_PATH ?? '/charades-generator').replace(/\/+$/, '');
 const LASTMOD = '2026-12-26';
-const ASSET_VER = '4';
+const ASSET_VER = '5';
 const TOTAL_EN = WORDS_EN.length;
 
 function esc(s) {
@@ -160,6 +160,7 @@ ${renderHreflang(isLocalizedHome)}
   <meta name="twitter:description" content="${esc(description)}">
   <meta name="twitter:image" content="${ogImage}">
   <link rel="stylesheet" href="${assetUrl('styles.css')}">
+  <script>(function(){try{var t=localStorage.getItem('charadesflow_theme_v1');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 ${schemaScripts}
 </head>
 <body>

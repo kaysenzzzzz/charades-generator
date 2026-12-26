@@ -2,10 +2,13 @@
  * Fast, zero-framework CSS, zero layout shift, mobile-first touch targets, A4 print cards.
  */
 :root {
+  color-scheme: light;
   --bg: #faf7f2;
   --bg-subtle: #f3ede3;
   --surface: #ffffff;
   --surface-alt: #fffaf3;
+  --btn-sec-bg: #ffffff;
+  --btn-sec-hover: #f3ede3;
   --ink: #18181b;
   --ink-muted: #52525b;
   --ink-soft: #71717a;
@@ -33,10 +36,13 @@
 
 /* Party Dark Theme */
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #0f1117;
   --bg-subtle: #191d28;
   --surface: #161922;
   --surface-alt: #1d2230;
+  --btn-sec-bg: #252b3b;
+  --btn-sec-hover: #30384d;
   --ink: #f4f4f5;
   --ink-muted: #c4c7d0;
   --ink-soft: #9499a8;
@@ -316,10 +322,9 @@ img { max-width: 100%; height: auto; display: block; }
   font-weight: 700;
   font-size: 0.92rem;
   color: var(--ink-muted);
-  transition: all 0.15s;
 }
 .mode-tab.active {
-  background: var(--surface);
+  background: var(--btn-sec-bg);
   color: var(--ink);
   box-shadow: var(--shadow-sm);
 }
@@ -338,13 +343,12 @@ img { max-width: 100%; height: auto; display: block; }
   padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--border-strong);
-  background: var(--surface);
+  background: var(--btn-sec-bg);
   font-size: 0.84rem;
   font-weight: 600;
   color: var(--ink);
-  transition: all 0.15s;
 }
-.pill-btn:hover { background: var(--bg-subtle); }
+.pill-btn:hover { background: var(--btn-sec-hover); }
 .pill-btn.active {
   background: var(--primary);
   color: #fff;
@@ -460,7 +464,7 @@ img { max-width: 100%; height: auto; display: block; }
   border: 1px solid transparent;
   font-weight: 700;
   font-size: 0.98rem;
-  transition: transform 0.08s, background 0.15s, box-shadow 0.15s;
+  transition: transform 0.08s;
 }
 .btn:active { transform: scale(0.98); }
 .btn-primary {
@@ -475,11 +479,11 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .btn-success:hover { background: var(--success-hover); }
 .btn-secondary {
-  background: var(--surface);
+  background: var(--btn-sec-bg);
   color: var(--ink);
   border-color: var(--border-strong);
 }
-.btn-secondary:hover { background: var(--bg-subtle); }
+.btn-secondary:hover { background: var(--btn-sec-hover); }
 .btn-lg { padding: 14px 26px; font-size: 1.05rem; min-width: 190px; }
 
 /* Right Panel: Timer & Team Scoreboard */
