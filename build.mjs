@@ -25,8 +25,10 @@ function absUrl(relPath) {
   return `${SITE_URL}${clean}`;
 }
 
+const ASSET_VER = '2';
 function assetUrl(file) {
-  return `${BASE_PATH}/assets/${file}`;
+  const ver = /\.(js|css)$/.test(file) ? `?v=${ASSET_VER}` : '';
+  return `${BASE_PATH}/assets/${file}${ver}`;
 }
 
 function absAssetUrl(file) {
