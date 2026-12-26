@@ -10,6 +10,8 @@ const DIST = path.join(__dirname, 'dist');
 const SITE_URL = (process.env.SITE_URL || 'https://kaysenzzzzz.github.io/charades-generator').replace(/\/+$/, '');
 const BASE_PATH = (process.env.BASE_PATH ?? '/charades-generator').replace(/\/+$/, '');
 const LASTMOD = '2026-12-26';
+const ASSET_VER = '3';
+const TOTAL_EN = WORDS_EN.length;
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -25,7 +27,6 @@ function absUrl(relPath) {
   return `${SITE_URL}${clean}`;
 }
 
-const ASSET_VER = '2';
 function assetUrl(file) {
   const ver = /\.(js|css)$/.test(file) ? `?v=${ASSET_VER}` : '';
   return `${BASE_PATH}/assets/${file}${ver}`;
@@ -35,32 +36,35 @@ function absAssetUrl(file) {
   return `${SITE_URL}/assets/${file}`;
 }
 
+// Pure native word deck per language (zero English mixing for ES/FR/DE/PT/ZH!)
 function getWordsForLocale(lang) {
   if (lang === 'en') {
     return WORDS_EN.map(([text, cat, diff, hint]) => ({ text, cat, diff, hint }));
   }
   const native = (LOCALIZED_PACKS[lang] || []).map(([text, cat, diff, hint]) => ({ text, cat, diff, hint }));
-  const nativeSet = new Set(native.map(w => w.text.toLowerCase()));
-  const fallback = WORDS_EN.filter(([text]) => !nativeSet.has(text.toLowerCase())).slice(0, 120)
-    .map(([text, cat, diff, hint]) => ({ text, cat, diff, hint }));
-  return [...native, ...fallback];
+  return native.length ? native : WORDS_EN.slice(0, 120).map(([text, cat, diff, hint]) => ({ text, cat, diff, hint }));
 }
 
 function getCategoriesForLocale(lang) {
-  return CATEGORIES.map(c => ({
-    id: c.id,
-    icon: c.icon,
-    slug: c.slug,
-    name: c.names[lang] || c.names.en,
-    description: c.description,
-  }));
+  const words = getWordsForLocale(lang);
+  const activeCatSet = new Set(words.map(w => w.cat));
+  return CATEGORIES
+    .filter(c => lang === 'en' || activeCatSet.has(c.id))
+    .map(c => ({
+      id: c.id,
+      icon: c.icon,
+      slug: c.slug,
+      name: c.names[lang] || c.names.en,
+      description: c.description,
+    }));
 }
 
 function renderHreflang(isLocalizedHome) {
   if (!isLocalizedHome) return '';
   const tags = LOCALES.map(l => {
     const rel = l === 'en' ? '/' : `/${l}/`;
-    return `  <link rel="alternate" hreflang="${l}" href="${absUrl(rel)}">`;
+    const hreflang = I18N[l].hreflang || l;
+    return `  <link rel="alternate" hreflang="${hreflang}" href="${absUrl(rel)}">`;
   });
   tags.push(`  <link rel="alternate" hreflang="x-default" href="${absUrl('/')}">`);
   return tags.join('\n');
@@ -78,16 +82,19 @@ function renderLayout({
   extraScripts = '',
 }) {
   const t = I18N[lang] || I18N.en;
+  const htmlLang = t.lang || lang;
   const canonical = absUrl(relPath);
   const ogImage = absAssetUrl('og-image.png');
 
   const navLinks = [
     { href: urlFor(lang === 'en' ? '/' : `/${lang}/`), label: t.ui.nav.home, active: relPath === '/' || relPath === `/${lang}/` },
+    { href: urlFor('/charades-wheel/'), label: t.ui.nav.wheel, active: relPath === '/charades-wheel/' },
     { href: urlFor('/online-charades-generator/'), label: t.ui.nav.online, active: relPath === '/online-charades-generator/' },
     { href: urlFor('/kids-charades-generator/'), label: t.ui.nav.kids, active: relPath === '/kids-charades-generator/' },
     { href: urlFor('/movies-charades-generator/'), label: t.ui.nav.movies, active: relPath === '/movies-charades-generator/' },
+    { href: urlFor('/disney-cartoon-charades/'), label: t.ui.nav.disney, active: relPath === '/disney-cartoon-charades/' },
     { href: urlFor('/holiday-new-year-charades/'), label: t.ui.nav.holiday, active: relPath === '/holiday-new-year-charades/' },
-    { href: urlFor('/hard-charades-for-adults/'), label: t.ui.nav.adults, active: relPath === '/hard-charades-for-adults/' },
+    { href: urlFor('/bible-charades-generator/'), label: t.ui.nav.bible, active: relPath === '/bible-charades-generator/' },
     { href: urlFor('/charades-word-list/'), label: t.ui.nav.wordList, active: relPath === '/charades-word-list/' },
     { href: urlFor('/how-to-play/'), label: t.ui.nav.howToPlay, active: relPath === '/how-to-play/' },
   ];
@@ -95,7 +102,7 @@ function renderLayout({
   const langLinks = LOCALES.map(l => {
     const href = urlFor(l === 'en' ? '/' : `/${l}/`);
     const active = l === lang ? 'active' : '';
-    return `<a href="${href}" class="${active}" hreflang="${l}" lang="${l}">${I18N[l].short}</a>`;
+    return `<a href="${href}" class="${active}" hreflang="${I18N[l].hreflang}" lang="${I18N[l].lang}">${I18N[l].short}</a>`;
   }).join('');
 
   const breadcrumbSchema = breadcrumbs.length > 0 ? {
@@ -125,12 +132,13 @@ function renderLayout({
   </nav>` : '';
 
   return `<!doctype html>
-<html lang="${esc(lang)}">
+<html lang="${esc(htmlLang)}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
+  <meta name="author" content="CharadesFlow">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#d94e07">
   <link rel="canonical" href="${canonical}">
@@ -139,14 +147,14 @@ ${renderHreflang(isLocalizedHome)}
   <link rel="manifest" href="${BASE_PATH}/site.webmanifest">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CharadesFlow">
-  <meta property="og:locale" content="${esc(lang)}">
+  <meta property="og:locale" content="${esc(htmlLang)}">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${canonical}">
   <meta property="og:image" content="${ogImage}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="CharadesFlow Free Online Charades Generator with Timer and Team Scoreboard">
+  <meta property="og:image:alt" content="CharadesFlow Free Online Charades Generator with 1,000+ Words, Spin Wheel, Timer and Team Scoreboard">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(title)}">
   <meta name="twitter:description" content="${esc(description)}">
@@ -165,8 +173,11 @@ ${schemaScripts}
       <nav class="main-nav" aria-label="Main navigation">
         ${navLinks.map(n => `<a href="${n.href}"${n.active ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`).join('')}
       </nav>
-      <div class="lang-switcher" aria-label="Language switcher">
-        ${langLinks}
+      <div class="header-tools">
+        <button type="button" class="theme-toggle-btn" id="cf-theme-toggle" aria-label="Toggle dark party theme">🌙 Dark</button>
+        <div class="lang-switcher" aria-label="Language switcher">
+          ${langLinks}
+        </div>
       </div>
     </div>
   </header>
@@ -191,22 +202,27 @@ ${schemaScripts}
           <h3>Generators</h3>
           <ul>
             <li><a href="${urlFor('/')}">Charades Generator</a></li>
+            <li><a href="${urlFor('/charades-wheel/')}">Charades Spin Wheel</a></li>
             <li><a href="${urlFor('/online-charades-generator/')}">Online Charades Generator</a></li>
             <li><a href="${urlFor('/kids-charades-generator/')}">Kids Charades Generator</a></li>
             <li><a href="${urlFor('/movies-charades-generator/')}">Movie Charades Generator</a></li>
+            <li><a href="${urlFor('/disney-cartoon-charades/')}">Disney &amp; Cartoon Charades</a></li>
+            <li><a href="${urlFor('/songs-books-charades/')}">Songs &amp; Books Charades</a></li>
+            <li><a href="${urlFor('/bible-charades-generator/')}">Bible Charades Generator</a></li>
             <li><a href="${urlFor('/holiday-new-year-charades/')}">Holiday &amp; NYE 2027 Deck</a></li>
             <li><a href="${urlFor('/hard-charades-for-adults/')}">Hard Charades for Adults</a></li>
           </ul>
         </div>
         <div class="footer-col">
-          <h3>Resources &amp; Languages</h3>
+          <h3>Resources &amp; 6 Languages</h3>
           <ul>
-            <li><a href="${urlFor('/charades-word-list/')}">560+ Printable Word List</a></li>
+            <li><a href="${urlFor('/charades-word-list/')}">1,000+ Printable Word List</a></li>
             <li><a href="${urlFor('/how-to-play/')}">How to Play Charades</a></li>
             <li><a href="${urlFor('/es/')}">Generador de Charadas (ES)</a></li>
             <li><a href="${urlFor('/fr/')}">Générateur de Mimes (FR)</a></li>
             <li><a href="${urlFor('/de/')}">Scharade Generator (DE)</a></li>
             <li><a href="${urlFor('/pt/')}">Gerador de Mímica (PT)</a></li>
+            <li><a href="${urlFor('/zh/')}">在线比划猜词生成器 (中文)</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -216,12 +232,13 @@ ${schemaScripts}
             <li><a href="${urlFor('/contact/')}">${esc(t.ui.footer.contact)}</a></li>
             <li><a href="${urlFor('/privacy-policy/')}">${esc(t.ui.footer.privacy)}</a></li>
             <li><a href="${urlFor('/terms/')}">${esc(t.ui.footer.terms)}</a></li>
+            <li><a href="${BASE_PATH}/llms.txt">llms.txt (AI Guide)</a></li>
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
         <span>© 2026 CharadesFlow. All rights reserved.</span>
-        <span>Free browser-based party tool · Zero login required · Family-safe curated database</span>
+        <span>${TOTAL_EN}+ English prompts + 5 native language decks · Zero login required</span>
       </div>
     </div>
   </footer>
@@ -230,7 +247,7 @@ ${schemaScripts}
 </html>`;
 }
 
-function renderGeneratorWidget({ lang = 'en', defaultCategories = null, defaultDifficulty = 'all' }) {
+function renderGeneratorWidget({ lang = 'en', defaultMode = 'quick', defaultCategories = null, defaultDifficulty = 'all' }) {
   const t = I18N[lang] || I18N.en;
   const ui = t.ui;
   const words = getWordsForLocale(lang);
@@ -244,16 +261,23 @@ function renderGeneratorWidget({ lang = 'en', defaultCategories = null, defaultD
     lang,
     categories,
     ui,
+    defaultMode,
     defaultCategories: defaultCategories || categories.map(c => c.id),
     defaultDifficulty,
   };
 
   return `
   <section class="app-shell" aria-label="Interactive Charades Generator">
+    <div class="shared-banner" id="cf-shared-banner" hidden>
+      <span>🔗 ${esc(ui.sharedBanner)}</span>
+      <button type="button" class="pill-btn" id="cf-shared-exit">${esc(ui.clearCustom)}</button>
+    </div>
+
     <div class="mode-bar">
       <div class="mode-tabs" role="tablist" aria-label="Game Mode">
-        <button type="button" class="mode-tab active" data-mode="quick" role="tab" aria-selected="true">⚡ ${esc(ui.quickMode)}</button>
-        <button type="button" class="mode-tab" data-mode="team" role="tab" aria-selected="false">🏆 ${esc(ui.teamMode)}</button>
+        <button type="button" class="mode-tab ${defaultMode === 'quick' ? 'active' : ''}" data-mode="quick" role="tab" aria-selected="${defaultMode === 'quick'}">⚡ ${esc(ui.quickMode)}</button>
+        <button type="button" class="mode-tab ${defaultMode === 'wheel' ? 'active' : ''}" data-mode="wheel" role="tab" aria-selected="${defaultMode === 'wheel'}">🎡 ${esc(ui.wheelMode)}</button>
+        <button type="button" class="mode-tab ${defaultMode === 'team' ? 'active' : ''}" data-mode="team" role="tab" aria-selected="${defaultMode === 'team'}">🏆 ${esc(ui.teamMode)}</button>
       </div>
       <div class="deck-meta">
         <span>${esc(ui.remainingPrefix)} <strong id="cf-remaining-count">${words.length} / ${words.length}</strong></span>
@@ -275,17 +299,35 @@ function renderGeneratorWidget({ lang = 'en', defaultCategories = null, defaultD
           </div>
         </div>
 
-        <div class="word-display-wrap">
-          <div id="cf-word-display">
-            <p class="word-main">${esc(initialWord.text)}</p>
+        <div id="cf-card-stage-inner"${defaultMode === 'wheel' ? ' hidden' : ''}>
+          <div class="word-display-wrap">
+            <div id="cf-word-display">
+              <p class="word-main">${esc(initialWord.text)}</p>
+            </div>
+            <div id="cf-hint-box" class="word-hint-box" hidden></div>
           </div>
-          <div id="cf-hint-box" class="word-hint-box" hidden></div>
+
+          <div class="stage-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="cf-generate-btn">🎲 ${esc(ui.generateBtn)}</button>
+            <button type="button" class="btn btn-success" id="cf-gotit-btn">✓ ${esc(ui.gotIt)}</button>
+            <button type="button" class="btn btn-secondary" id="cf-skip-btn">→ ${esc(ui.skip)}</button>
+          </div>
         </div>
 
-        <div class="stage-actions">
-          <button type="button" class="btn btn-primary btn-lg" id="cf-generate-btn">🎲 ${esc(ui.generateBtn)}</button>
-          <button type="button" class="btn btn-success" id="cf-gotit-btn">✓ ${esc(ui.gotIt)}</button>
-          <button type="button" class="btn btn-secondary" id="cf-skip-btn">→ ${esc(ui.skip)}</button>
+        <div class="wheel-wrap" id="cf-wheel-wrap"${defaultMode === 'wheel' ? '' : ' hidden'}>
+          <div class="wheel-canvas-box">
+            <div class="wheel-pointer" aria-hidden="true"></div>
+            <canvas id="cf-wheel-canvas" width="540" height="540" aria-label="Interactive Charades Spin Wheel"></canvas>
+            <button type="button" class="wheel-center-btn" id="cf-wheel-center-spin">SPIN</button>
+          </div>
+          <div class="wheel-winner-bar">
+            <div class="wheel-winner-word" id="cf-wheel-winner">${esc(initialWord.text)}</div>
+          </div>
+          <div class="stage-actions">
+            <button type="button" class="btn btn-primary" id="cf-wheel-spin">🎡 ${esc(ui.spinWheelBtn)}</button>
+            <button type="button" class="btn btn-secondary" id="cf-wheel-reload">↻ ${esc(ui.reloadWheelBtn)}</button>
+            <button type="button" class="btn btn-success" onclick="document.getElementById('cf-gotit-btn').click()">✓ ${esc(ui.gotIt)}</button>
+          </div>
         </div>
       </div>
 
@@ -293,6 +335,7 @@ function renderGeneratorWidget({ lang = 'en', defaultCategories = null, defaultD
         <div class="panel-card">
           <h2 class="panel-title">
             <span>⏱ ${esc(ui.timerDuration)}</span>
+            <button type="button" class="chip-sm" id="cf-finish-round">🏅 ${esc(ui.finishRound)}</button>
           </h2>
           <div class="timer-readout" id="cf-timer-readout" aria-live="polite">1:00</div>
           <div class="timer-progress"><div class="timer-progress-bar" id="cf-timer-bar"></div></div>
@@ -358,7 +401,7 @@ function renderGeneratorWidget({ lang = 'en', defaultCategories = null, defaultD
           <button type="button" class="pill-btn" id="cf-print-btn">🖨️ ${esc(ui.printCards)}</button>
           <button type="button" class="pill-btn" id="cf-custom-toggle">✏️ ${esc(ui.customDeck)}</button>
         </div>
-        <span style="font-size:0.82rem;color:var(--ink-soft);">Tip: Press <kbd>Space</kbd> for next word</span>
+        <span style="font-size:0.82rem;color:var(--ink-soft);">Tip: Press <kbd>Space</kbd> for next word or spin</span>
       </div>
 
       <div class="drawer-panel" id="cf-custom-drawer" hidden>
@@ -366,6 +409,7 @@ function renderGeneratorWidget({ lang = 'en', defaultCategories = null, defaultD
         <textarea id="cf-custom-textarea" placeholder="${esc(ui.customPlaceholder)}"></textarea>
         <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
           <button type="button" class="btn btn-primary" id="cf-custom-save" style="padding:8px 16px;font-size:0.9rem;">${esc(ui.saveCustom)}</button>
+          <button type="button" class="btn btn-success" id="cf-share-deck" style="padding:8px 16px;font-size:0.9rem;">🔗 ${esc(ui.shareDeck)}</button>
           <button type="button" class="btn btn-secondary" id="cf-custom-clear" style="padding:8px 14px;font-size:0.9rem;">${esc(ui.clearCustom)}</button>
         </div>
       </div>
@@ -377,19 +421,41 @@ function renderGeneratorWidget({ lang = 'en', defaultCategories = null, defaultD
     </div>
   </section>
 
-  <!-- Fullscreen Party Card Overlay -->
+  <!-- Fullscreen Party Card Overlay with Touch Swipe -->
   <div class="fullscreen-overlay" id="cf-fullscreen" hidden role="dialog" aria-modal="true" aria-label="Fullscreen Charades Card">
     <div class="fs-top">
       <div class="fs-timer" id="cf-fs-timer">1:00</div>
       <button type="button" class="btn btn-secondary" id="cf-fs-close">✕ ${esc(ui.exitFullscreen)}</button>
     </div>
-    <div>
+    <div class="fs-card-body" id="cf-fs-card-body">
       <p class="fs-word" id="cf-fs-word"></p>
       <div class="fs-meta" id="cf-fs-meta"></div>
+      <div class="fs-swipe-hint">👈 ${esc(ui.swipeHint)} 👉</div>
     </div>
     <div class="fs-actions">
       <button type="button" class="btn btn-success" id="cf-fs-gotit">✓ ${esc(ui.gotIt)}</button>
       <button type="button" class="btn btn-secondary" id="cf-fs-skip">→ ${esc(ui.skip)}</button>
+    </div>
+  </div>
+
+  <!-- Time's Up Round Summary Modal -->
+  <div class="modal-backdrop" id="cf-summary-modal" hidden role="dialog" aria-modal="true" aria-label="Round Summary">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>🎉 ${esc(ui.timesUpTitle)}</h2>
+        <button type="button" class="pill-btn" id="cf-sum-close" aria-label="Close summary">✕</button>
+      </div>
+      <div class="summary-stats">
+        <div class="stat-box"><div class="stat-num hit" id="cf-sum-hits">0</div><div class="stat-lbl">${esc(ui.roundHits)}</div></div>
+        <div class="stat-box"><div class="stat-num" id="cf-sum-skips">0</div><div class="stat-lbl">${esc(ui.roundSkips)}</div></div>
+        <div class="stat-box"><div class="stat-num" id="cf-sum-acc">—</div><div class="stat-lbl">${esc(ui.roundAccuracy)}</div></div>
+      </div>
+      <div class="podium-list" id="cf-sum-podium"></div>
+      <div class="history-chips" id="cf-sum-words" style="margin-bottom:16px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="cf-sum-next-team">${esc(ui.nextTeamModalBtn)}</button>
+        <button type="button" class="btn btn-secondary" id="cf-sum-continue">${esc(ui.continueModalBtn)}</button>
+      </div>
     </div>
   </div>
 
@@ -449,9 +515,8 @@ function buildLocalizedHome(lang) {
   const words = getWordsForLocale(lang);
   const categories = getCategoriesForLocale(lang);
 
-  // Build SSR category sample previews so search engines index rich real words immediately
-  const sampleBoxes = categories.slice(0, 8).map(c => {
-    const picks = words.filter(w => w.cat === c.id).slice(0, 6);
+  const sampleBoxes = categories.slice(0, 12).map(c => {
+    const picks = words.filter(w => w.cat === c.id).slice(0, 5);
     if (!picks.length) return '';
     return `
       <div class="sample-box">
@@ -477,29 +542,41 @@ function buildLocalizedHome(lang) {
       <p>${esc(t.sections.popularModesDesc)}</p>
     </div>
     <div class="card-grid-3">
+      <a class="info-card mode-link-card" href="${urlFor('/charades-wheel/')}">
+        <div><h3>🎡 Charades Spin Wheel</h3><p>Spin a 12-slice interactive game-show wheel loaded from any category or your custom deck.</p></div>
+        <span class="mode-link-cta">Spin the Wheel →</span>
+      </a>
       <a class="info-card mode-link-card" href="${urlFor('/online-charades-generator/')}">
         <div><h3>🌐 Online Charades Generator</h3><p>Pre-tuned for Zoom, FaceTime, Discord, and living room browser play with audio alerts.</p></div>
         <span class="mode-link-cta">Open Online Mode →</span>
       </a>
       <a class="info-card mode-link-card" href="${urlFor('/kids-charades-generator/')}">
-        <div><h3>🎈 Kids Charades Generator</h3><p>Family-safe, easy-to-act animals and fun actions for ages 5–12 with acting hints.</p></div>
+        <div><h3>🎈 Kids Charades Generator</h3><p>250+ family-safe, easy-to-act animals, Disney &amp; school prompts for ages 5–12.</p></div>
         <span class="mode-link-cta">Open Kids Deck →</span>
       </a>
       <a class="info-card mode-link-card" href="${urlFor('/movies-charades-generator/')}">
-        <div><h3>🎬 Movie Charades Generator</h3><p>60+ iconic movies and binge-worthy TV shows sorted from Easy classics to Hard cinephile picks.</p></div>
+        <div><h3>🎬 Movie Charades Generator</h3><p>135+ iconic movies, Pixar &amp; TV shows sorted from Easy classics to Hard cinephile picks.</p></div>
         <span class="mode-link-cta">Open Movie Deck →</span>
+      </a>
+      <a class="info-card mode-link-card" href="${urlFor('/disney-cartoon-charades/')}">
+        <div><h3>✨ Disney &amp; Cartoon Charades</h3><p>75+ beloved animated heroes, Pixar classics, Bluey, SpongeBob &amp; global anime hits.</p></div>
+        <span class="mode-link-cta">Open Disney Deck →</span>
+      </a>
+      <a class="info-card mode-link-card" href="${urlFor('/bible-charades-generator/')}">
+        <div><h3>🕊️ Bible &amp; Sunday School</h3><p>75+ clean Old &amp; New Testament stories and parables for church youth groups &amp; VBS.</p></div>
+        <span class="mode-link-cta">Open Bible Deck →</span>
+      </a>
+      <a class="info-card mode-link-card" href="${urlFor('/songs-books-charades/')}">
+        <div><h3>🎵 Songs &amp; Books Charades</h3><p>150+ dance hits, fairy tales, and classic novels built for classic parlor hand signals.</p></div>
+        <span class="mode-link-cta">Open Songs &amp; Books →</span>
       </a>
       <a class="info-card mode-link-card" href="${urlFor('/holiday-new-year-charades/')}">
         <div><h3>🎉 Holiday &amp; New Year 2027</h3><p>Christmas traditions, winter laughs, and New Year Eve midnight countdown party prompts.</p></div>
         <span class="mode-link-cta">Open Holiday Deck →</span>
       </a>
       <a class="info-card mode-link-card" href="${urlFor('/hard-charades-for-adults/')}">
-        <div><h3>🧠 Hard Charades for Adults</h3><p>Hilarious relatable struggles, idioms, and brain-teasing phrases for seasoned groups.</p></div>
+        <div><h3>🧠 Hard Charades for Adults</h3><p>Hilarious relatable struggles, travel mishaps, and idioms for seasoned party groups.</p></div>
         <span class="mode-link-cta">Open Hard Mode →</span>
-      </a>
-      <a class="info-card mode-link-card" href="${urlFor('/charades-word-list/')}">
-        <div><h3>🖨️ 560+ Printable Word List</h3><p>Browse every word by category and difficulty, copy lists, or print neat A4 game cards.</p></div>
-        <span class="mode-link-cta">Browse Full List →</span>
       </a>
     </div>
   </section>
@@ -525,34 +602,35 @@ function buildLocalizedHome(lang) {
     <div class="sample-grid">
       ${sampleBoxes}
     </div>
+    <p style="margin-top:14px;font-size:0.94rem;">Want to browse or print all ${TOTAL_EN}+ words? Visit our <a href="${urlFor('/charades-word-list/')}">Complete Printable Charades Word List →</a></p>
   </section>
 
   <section class="content-section" aria-labelledby="scenarios-heading">
     <div class="section-header">
       <h2 id="scenarios-heading">Charades Generator Tips for Every Party &amp; Crowd Size</h2>
-      <p>Tailor your charades generator settings to match your guests, room layout, and energy level.</p>
+      <p>Tailor your charades generator settings — Quick Card, Spin Wheel, or Team Party — to match your guests.</p>
     </div>
     <div class="card-grid-2">
       <article class="info-card">
         <h3>🏡 Family Game Night &amp; Mixed Ages (4–10 Players)</h3>
-        <p>When grandparents, parents, and kids play together, select Kids Friendly, Animals, Everyday Actions, and Food &amp; Cooking with Easy or Medium difficulty. Set the round timer to 90 seconds so younger actors have plenty of breathing room, and turn on Show Acting Hint whenever a child wants a gentle physical clue without giving away the answer. Pairing an adult with a younger child as a two-person mime team keeps everyone laughing and involved from the very first turn.</p>
+        <p>When grandparents, parents, and kids play together, select Kids Friendly, Animals, Disney &amp; Cartoons, and Everyday Actions with Easy or Medium difficulty. Set the round timer to 90 seconds so younger actors feel encouraged, and turn on Show Acting Hint whenever a child wants a gentle physical clue without spoiling the answer.</p>
       </article>
       <article class="info-card">
         <h3>🥂 New Year Eve &amp; Adult House Parties (6–16 Players)</h3>
-        <p>For lively evening gatherings and holiday countdowns, switch to Team Party Mode with 2 to 4 teams and combine Movies &amp; TV, Holidays &amp; New Year, and Hard &amp; Funny prompts. A crisp 60-second timer with audio beeps builds instant suspense as the final five seconds tick down. Add five or ten custom inside jokes from your friend group using the Custom Words drawer so surprise prompts appear throughout the night.</p>
+        <p>Switch to Party Dark Mode in the top bar for cozy candlelit living rooms, activate Team Party Mode with 2 to 4 teams, and combine Movies, Songs, Holidays &amp; New Year, and Hard &amp; Funny prompts. Add group inside jokes in Custom Words &amp; Share and copy a Share Link so everyone can load the same custom deck on their phone.</p>
       </article>
       <article class="info-card">
         <h3>💻 Remote Zoom, Discord &amp; Office Team Building</h3>
-        <p>Running a virtual icebreaker takes less than a minute with our online charades generator. Ask the active player to pin their camera, mute their microphone to avoid accidental hints, and pull up Fullscreen Card mode on a phone beside their monitor. Teammates shout guesses or type rapidly in chat while the host tracks points on the live scoreboard — no extra browser extensions, logins, or paid subscriptions required.</p>
+        <p>Screen-share the interactive Charades Wheel on Zoom or Google Meet so teammates watch the wheel tick to a stop together, or pin the actor’s camera while they swipe Fullscreen Cards on mobile. The Time’s Up trophy summary keeps virtual team-building rounds crisp and effortless.</p>
       </article>
       <article class="info-card">
-        <h3>🏫 Classrooms, ESL Practice &amp; Screen-Free Events</h3>
-        <p>Teachers and ESL instructors use charades to reinforce action verbs, professions, everyday objects, and descriptive vocabulary through total physical response. Click Print A4 Cards to export a clean, dashed cut-out grid of 24 randomized prompts ready for small-group stations, summer camps, or rainy-day classroom brain breaks.</p>
+        <h3>🏫 Classrooms, Sunday School &amp; Screen-Free Events</h3>
+        <p>Teachers, ESL instructors, and church youth leaders love our dedicated School &amp; Science and Bible categories. Click Print A4 Cards to export a clean cut-out sheet of 24 randomized prompts for screen-free activity stations, birthday parties, or summer camps.</p>
       </article>
     </div>
     <figure style="margin:20px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;text-align:center;">
-      <img src="${assetUrl('og-image.png')}" alt="CharadesFlow free online charades generator interface preview with random word card and 60 second round timer" width="1200" height="630" loading="lazy" style="border-radius:12px;margin:0 auto;max-width:760px;width:100%;height:auto;">
-      <figcaption style="margin-top:8px;font-size:0.86rem;color:var(--ink-soft);">CharadesFlow free online charades generator featuring curated categories, acting hints, audio round timer, and live team scoreboard.</figcaption>
+      <img src="${assetUrl('og-image.png')}" alt="CharadesFlow free online charades generator interface preview with 1,000+ words, spin wheel and 60 second round timer" width="1200" height="630" loading="lazy" style="border-radius:12px;margin:0 auto;max-width:760px;width:100%;height:auto;">
+      <figcaption style="margin-top:8px;font-size:0.86rem;color:var(--ink-soft);">CharadesFlow free online charades generator featuring 16 categories, interactive spin wheel, audio round timer, and live team scoreboard.</figcaption>
     </figure>
   </section>
 
@@ -582,7 +660,7 @@ function buildLocalizedHome(lang) {
     isLocalizedHome: true,
     breadcrumbs: [{ name: 'Home', relPath }],
     jsonLdList: [
-      makeWebAppSchema({ name: `${t.siteName} — ${t.h1}`, description: t.description, url: absUrl(relPath), lang }),
+      makeWebAppSchema({ name: `${t.siteName} — ${t.h1}`, description: t.description, url: absUrl(relPath), lang: t.lang }),
       makeFaqSchema(t.sections.faqs),
     ],
     bodyHtml,
@@ -615,7 +693,7 @@ function buildSpecialtyPage(page) {
       </ul>
     </div>`).join('');
 
-  const siblingLinks = SPECIALTY_PAGES.filter(p => p.slug !== page.slug).map(p => `
+  const siblingLinks = SPECIALTY_PAGES.filter(p => p.slug !== page.slug).slice(0, 6).map(p => `
     <a class="info-card mode-link-card" href="${urlFor(`/${p.slug}/`)}">
       <div><h3>${esc(p.h1)}</h3><p>${esc(p.description)}</p></div>
       <span class="mode-link-cta">Try this deck →</span>
@@ -630,6 +708,7 @@ function buildSpecialtyPage(page) {
 
   ${renderGeneratorWidget({
     lang: 'en',
+    defaultMode: page.defaultMode || 'quick',
     defaultCategories: page.defaultCategories,
     defaultDifficulty: page.defaultDifficulty,
   })}
@@ -648,7 +727,7 @@ function buildSpecialtyPage(page) {
   <section class="content-section">
     <div class="section-header">
       <h2>Sample Words in This Deck (${matchingWords.length} Prompts Included)</h2>
-      <p>Every prompt is ready to draw above or print onto A4 cut-out cards.</p>
+      <p>Every prompt is ready to draw above, spin on the wheel, or print onto A4 cut-out cards.</p>
     </div>
     <div class="card-grid-${Math.min(3, Math.max(1, sampleColumns.length))}">
       ${boxesHtml}
@@ -703,15 +782,15 @@ function buildHowToPlayPage() {
 
   <article class="prose-card">
     <h2>1. Quick Setup (Under 60 Seconds)</h2>
-    <p>Charades is one of the oldest and most universal parlor games in the world because it needs zero equipment. Divide players into two or more roughly equal teams (4 to 16 people is the sweet spot). Open our <a href="${urlFor('/')}">free Charades Generator</a> on any phone or tablet, choose your categories and difficulty, and pick a round timer (60 seconds is the classic default).</p>
+    <p>Charades is one of the oldest and most universal parlor games in the world because it needs zero equipment. Divide players into two or more roughly equal teams (4 to 16 people is the sweet spot). Open our <a href="${urlFor('/')}">free Charades Generator</a> or <a href="${urlFor('/charades-wheel/')}">Charades Spin Wheel</a> on any phone or tablet, pick from 16 categories, and set your round timer (60 seconds is the classic default).</p>
 
     <h2>2. Basic Turn Rules</h2>
     <ol>
-      <li><strong>Select an Actor:</strong> One player from Team A steps forward and views the secret word or phrase privately (or uses Fullscreen Card mode).</li>
-      <li><strong>Start the Clock:</strong> Once the actor nods ready, start the timer. The actor may not speak, whisper, mouth letters, or make sound effects.</li>
-      <li><strong>Use Standard Hand Signals:</strong> Before miming the idea, show the category (such as cranking an old film camera for Movies) and hold up fingers to indicate the total number of words.</li>
-      <li><strong>Guess Out Loud:</strong> Teammates shout as many guesses as they want while the clock runs. When a teammate says the exact phrase, tap <strong>Got It (+1)</strong> and immediately act out the next prompt until time expires — or play one prompt per turn for classic tournament rules.</li>
-      <li><strong>Alternate Teams:</strong> After the buzzer sounds, pass the turn to Team B. Play 3 to 5 rounds per team; highest total score wins!</li>
+      <li><strong>Select an Actor:</strong> One player from Team A steps forward and views the secret word privately (or taps Fullscreen Card to swipe right/left).</li>
+      <li><strong>Start the Clock:</strong> Once the actor nods ready, start the timer. Speaking, whispering, mouthing words, and sound effects are forbidden.</li>
+      <li><strong>Use Standard Hand Signals:</strong> Show the category (film crank for Movies, open palms for Books, invisible mic for Songs) and hold up fingers for the total number of words.</li>
+      <li><strong>Guess Out Loud:</strong> Teammates shout guesses while the clock runs. Tap or swipe right for <strong>Got It (+1)</strong> and move immediately to the next card until the Time’s Up trophy summary pops up!</li>
+      <li><strong>Alternate Teams:</strong> Tap Next Team Turn and pass the device. Play 3 to 5 rounds per team; highest total score wins!</li>
     </ol>
 
     <h2>3. Universal Charades Hand Signals</h2>
@@ -735,15 +814,15 @@ function buildHowToPlayPage() {
 
     <h2>4. Fun Variations to Try Next</h2>
     <ul>
-      <li><strong>Reverse Charades:</strong> Flip the script! The entire team acts out the prompt together while just one player tries to guess. Hilarious for <a href="${urlFor('/hard-charades-for-adults/')}">Hard Adult Charades</a> and large holiday gatherings.</li>
-      <li><strong>Relay Charades (Telephone Charades):</strong> Line up 5 players facing away. Only Player 1 sees the word and mimes it to Player 2, who passes their interpretation silently down the line until Player 5 guesses.</li>
-      <li><strong>Speed Round (30 Seconds):</strong> Set our timer to 30 seconds and see how many <a href="${urlFor('/kids-charades-generator/')}">Easy prompts</a> one actor can clear before the buzzer.</li>
-      <li><strong>Three-Round Fishbowl:</strong> Reuse the same 25 words across three rounds — Round 1 Taboo (describe with words), Round 2 Classic Charades (silent acting), Round 3 One-Word Clue only!</li>
+      <li><strong>Spin Wheel Charades:</strong> Open our <a href="${urlFor('/charades-wheel/')}">Charades Wheel</a> and cast it on a TV or Zoom call so the whole party watches the wheel pick the prompt.</li>
+      <li><strong>Reverse Charades:</strong> The entire team acts out the prompt together while just one player tries to guess — hilarious for <a href="${urlFor('/hard-charades-for-adults/')}">Hard Adult Charades</a>.</li>
+      <li><strong>Relay Charades (Telephone):</strong> Line up 5 players facing away. Only Player 1 sees the card and mimes it to Player 2 down the chain until Player 5 guesses!</li>
+      <li><strong>Three-Round Fishbowl:</strong> Reuse the same custom deck link across three rounds — Round 1 Taboo, Round 2 Classic Charades, Round 3 One-Word Clue only!</li>
     </ul>
 
     <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;">
-      <a class="btn btn-primary" href="${urlFor('/')}">🎲 Launch Charades Generator Now</a>
-      <a class="btn btn-secondary" href="${urlFor('/charades-word-list/')}">📋 Browse 560+ Word List</a>
+      <a class="btn btn-primary" href="${urlFor('/')}">🎲 Launch Charades Generator</a>
+      <a class="btn btn-secondary" href="${urlFor('/charades-wheel/')}">🎡 Try Spin Wheel Mode</a>
     </div>
   </article>
 
@@ -755,12 +834,10 @@ function buildHowToPlayPage() {
     relPath,
     title: p.title,
     description: p.description,
-    breadcrumbs: [
-      { name: 'Charades Generator', relPath: '/' },
-      { name: 'How to Play', relPath },
-    ],
+    breadcrumbs: [{ name: 'Charades Generator', relPath: '/' }, { name: 'How to Play', relPath }],
     jsonLdList: [makeFaqSchema(faqs)],
     bodyHtml,
+    extraScripts: `<script src="${assetUrl('app.js')}" defer></script>`,
   });
 }
 
@@ -777,16 +854,16 @@ function buildWordListPage() {
 
   const bodyHtml = `
   <section class="hero">
-    <div class="hero-badge">${WORDS_EN.length} Hand-Curated Words · Free to Print</div>
+    <div class="hero-badge">${TOTAL_EN} Hand-Curated Words · 16 Categories · Free to Print</div>
     <h1>${esc(p.h1)}</h1>
     <p class="hero-subtitle">${esc(p.subtitle)}</p>
   </section>
 
   <section class="app-shell">
     <div class="wordlist-controls">
-      <input type="search" id="wl-search" class="search-input" placeholder="Search 560+ words (e.g. Titanic, dinosaur, New Year)..." aria-label="Search charades words">
+      <input type="search" id="wl-search" class="search-input" placeholder="Search ${TOTAL_EN} words (e.g. Titanic, Noah's Ark, Elsa, New Year)..." aria-label="Search charades words">
       <select id="wl-cat" class="pill-btn" aria-label="Filter by category">
-        <option value="all">All 10 Categories</option>
+        <option value="all">All ${CATEGORIES.length} Categories</option>
         ${CATEGORIES.map(c => `<option value="${c.id}">${c.icon} ${esc(c.names.en)}</option>`).join('')}
       </select>
       <select id="wl-diff" class="pill-btn" aria-label="Filter by difficulty">
@@ -797,7 +874,7 @@ function buildWordListPage() {
       </select>
       <button type="button" class="btn btn-primary" id="wl-print-btn" style="padding:10px 16px;">🖨️ Print Visible Cards</button>
     </div>
-    <p style="margin:0 0 14px;font-size:0.9rem;color:var(--ink-soft);">Showing <strong id="wl-count">${WORDS_EN.length}</strong> prompts · Prefer random draw with timer? <a href="${urlFor('/')}">Open Interactive Generator →</a></p>
+    <p style="margin:0 0 14px;font-size:0.9rem;color:var(--ink-soft);">Showing <strong id="wl-count">${TOTAL_EN}</strong> prompts · Prefer random draw or Spin Wheel? <a href="${urlFor('/')}">Open Interactive Generator →</a></p>
     <div class="wordlist-grid" id="wl-grid">
       ${cardsHtml}
     </div>
@@ -806,7 +883,7 @@ function buildWordListPage() {
   <div class="print-sheet" id="wl-print-sheet" aria-hidden="true"></div>
   `;
 
-  const inlineScript = `<script>
+  const inlineScript = `<script src="${assetUrl('app.js')}" defer></script><script>
   (() => {
     const search = document.getElementById('wl-search');
     const cat = document.getElementById('wl-cat');
@@ -842,10 +919,7 @@ function buildWordListPage() {
     relPath,
     title: p.title,
     description: p.description,
-    breadcrumbs: [
-      { name: 'Charades Generator', relPath: '/' },
-      { name: 'Word List', relPath },
-    ],
+    breadcrumbs: [{ name: 'Charades Generator', relPath: '/' }, { name: 'Word List', relPath }],
     bodyHtml,
     extraScripts: inlineScript,
   });
@@ -861,17 +935,17 @@ function buildAboutPage() {
   </section>
   <article class="prose-card">
     <h2>Why We Built CharadesFlow</h2>
-    <p>Too many online party game generators feel cluttered, recycle the same 20 boring nouns, or hide basic features like timers and team scoreboards behind paywalls and app downloads. We built CharadesFlow to be the fastest, cleanest, and most genuinely playable online charades tool on any screen.</p>
+    <p>Too many online party game generators feel cluttered, recycle the same 20 boring nouns, or hide basic features like timers, spin wheels, and team scoreboards behind app installs and paywalls. We built CharadesFlow to be the fastest, cleanest, and most genuinely playable online charades tool on any screen.</p>
     <h2>Our Word Curation Standards</h2>
-    <p>Every one of our ${WORDS_EN.length}+ English prompts and native multilingual packs (Spanish, French, German, and Portuguese) is manually reviewed against four practical criteria:</p>
+    <p>Every one of our ${TOTAL_EN}+ English prompts across ${CATEGORIES.length} categories — plus our 5 native international decks (Spanish, French, German, Portuguese, and Simplified Chinese) — is manually reviewed against four practical criteria:</p>
     <ul>
       <li><strong>Actability First:</strong> Every prompt can be physically acted out without needing obscure trivia or awkward props.</li>
       <li><strong>Clear Difficulty Tiers:</strong> Easy cards are immediately recognizable for kids and newcomers; Medium cards add comedic movement; Hard cards deliver clever adult scenarios and idioms.</li>
-      <li><strong>Family &amp; Classroom Friendly:</strong> Zero profanity, zero offensive stereotypes, and safe for multi-generational holiday tables and school events.</li>
+      <li><strong>Family, Classroom &amp; Church Friendly:</strong> Zero profanity, zero offensive stereotypes, and safe for multi-generational holiday tables, schools, and Sunday youth groups.</li>
       <li><strong>Built-In Acting Hints:</strong> Optional one-line movement clues help shy players jump into the spotlight with confidence.</li>
     </ul>
     <h2>Fast, Private &amp; Accessible by Design</h2>
-    <p>CharadesFlow runs directly in your browser using lightweight static HTML, semantic accessibility landmarks, keyboard shortcuts, and local browser storage — meaning your custom word decks and team scores stay on your own device.</p>
+    <p>CharadesFlow runs directly in your browser using lightweight static HTML, semantic accessibility landmarks, touch swipe gestures, keyboard shortcuts, and local browser storage — meaning your custom word decks and team scores stay private on your own device unless you explicitly choose to copy a Share Link.</p>
     <p>Have ideas for new categories or words? <a href="${urlFor('/contact/')}">Reach out through our Contact page</a>.</p>
   </article>`;
   return renderLayout({
@@ -881,6 +955,7 @@ function buildAboutPage() {
     description: p.description,
     breadcrumbs: [{ name: 'Charades Generator', relPath: '/' }, { name: 'About', relPath }],
     bodyHtml,
+    extraScripts: `<script src="${assetUrl('app.js')}" defer></script>`,
   });
 }
 
@@ -894,27 +969,21 @@ function buildPrivacyPage() {
   </section>
   <article class="prose-card">
     <h2>1. Overview</h2>
-    <p>CharadesFlow ("we", "our", or "the Site") respects your privacy. You can use our charades generator, timer, team scoreboard, custom word deck, and printable cards without creating an account or submitting personal identifying information.</p>
-
-    <h2>2. Data Stored Locally on Your Device</h2>
-    <p>To prevent repeating words during your party and remember your custom words, team names, scores, and sound preferences, CharadesFlow stores gameplay state in your browser's <code>localStorage</code>. This data stays strictly on your device and is never uploaded to our servers. You can clear it at any time via your browser settings or the Reset / Reshuffle buttons.</p>
-
+    <p>CharadesFlow ("we", "our", or "the Site") respects your privacy. You can use our charades generator, spin wheel, timer, team scoreboard, custom word deck, and printable cards without creating an account or submitting personal identifying information.</p>
+    <h2>2. Data Stored Locally &amp; Shared Deck Links</h2>
+    <p>To prevent repeating words during your party and remember your custom words, team names, scores, dark theme, and sound preferences, CharadesFlow stores gameplay state in your browser's <code>localStorage</code>. When you click "Copy Share Link", your custom word list is encoded directly inside the URL query parameter (<code>?deck=...</code>) so friends can open it — nothing is stored on our servers.</p>
     <h2>3. Log Files &amp; Basic Technical Information</h2>
-    <p>Like standard web hosting providers, our static hosting infrastructure may automatically record routine request metadata (such as anonymized IP address, browser type, referring URL, and timestamps) strictly to maintain uptime, security, and performance.</p>
-
+    <p>Our static hosting infrastructure may automatically record routine request metadata (such as anonymized IP address, browser type, referring URL, and timestamps) strictly to maintain uptime, security, and performance.</p>
     <h2>4. Cookies &amp; Advertising (Google AdSense)</h2>
     <p>To keep CharadesFlow 100% free, we may display non-intrusive advertisements powered by third-party advertising networks such as Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites.</p>
     <ul>
       <li>Google's use of advertising cookies enables it and its partners to serve ads to users based on their visit to this site and/or other sites on the Internet.</li>
       <li>Users may opt out of personalized advertising by visiting <a href="https://www.google.com/settings/ads" rel="noopener noreferrer" target="_blank">Google Ads Settings</a> or <a href="https://www.aboutads.info/choices/" rel="noopener noreferrer" target="_blank">aboutads.info</a>.</li>
     </ul>
-
     <h2>5. Children's Privacy</h2>
-    <p>Our kids charades category is designed for family-safe gameplay supervised by parents or educators. We do not knowingly collect personal data from children under 13 (or the applicable age of digital consent in your jurisdiction).</p>
-
+    <p>Our kids and school charades categories are designed for family-safe gameplay supervised by parents or educators. We do not knowingly collect personal data from children under 13 (or the applicable age of digital consent in your jurisdiction).</p>
     <h2>6. Your Privacy Rights (GDPR / CCPA)</h2>
-    <p>Depending on your region, you may have the right to request access to, deletion of, or opt-out of certain data processing practices. Because we do not maintain user accounts or store personal profiles, most privacy controls can be exercised directly through your browser cookie settings and the ad opt-out links above.</p>
-
+    <p>Because we do not maintain user accounts or personal profiles, you can exercise privacy controls directly via your browser cookie/storage settings and the ad opt-out links above.</p>
     <h2>7. Contact Us</h2>
     <p>If you have questions about this Privacy Policy, please reach out via our <a href="${urlFor('/contact/')}">Contact page</a>.</p>
   </article>`;
@@ -925,6 +994,7 @@ function buildPrivacyPage() {
     description: p.description,
     breadcrumbs: [{ name: 'Charades Generator', relPath: '/' }, { name: 'Privacy Policy', relPath }],
     bodyHtml,
+    extraScripts: `<script src="${assetUrl('app.js')}" defer></script>`,
   });
 }
 
@@ -940,11 +1010,11 @@ function buildTermsPage() {
     <h2>1. Acceptance of Terms</h2>
     <p>By accessing or using CharadesFlow, you agree to these Terms of Service. If you do not agree, please discontinue use of the site.</p>
     <h2>2. Permitted Use</h2>
-    <p>CharadesFlow is provided free of charge for personal parties, family game nights, classrooms, community events, and team-building activities. You may print A4 charades cards directly from the site for non-commercial event use.</p>
+    <p>CharadesFlow is provided free of charge for personal parties, family game nights, classrooms, church youth groups, community events, and team-building activities. You may print A4 charades cards directly from the site for non-commercial event use.</p>
     <h2>3. Restrictions</h2>
     <p>You agree not to scrape, mirror, or republish our entire curated database as a competing commercial product, nor attempt to disrupt site availability.</p>
     <h2>4. Intellectual Property</h2>
-    <p>Site design, source code, and curated game guides belong to CharadesFlow. Movie titles and public cultural references appearing as acting prompts remain the trademarks of their respective owners and are used strictly for nominative gameplay reference.</p>
+    <p>Site design, source code, and curated game guides belong to CharadesFlow. Movie, song, book, and character titles appearing as acting prompts remain the trademarks of their respective owners and are used strictly for nominative gameplay reference.</p>
     <h2>5. Disclaimer of Warranties</h2>
     <p>The service is provided "as is" without warranties of any kind. We strive for 100% uptime and accuracy but do not guarantee uninterrupted operation.</p>
     <h2>6. Contact</h2>
@@ -957,6 +1027,7 @@ function buildTermsPage() {
     description: p.description,
     breadcrumbs: [{ name: 'Charades Generator', relPath: '/' }, { name: 'Terms of Service', relPath }],
     bodyHtml,
+    extraScripts: `<script src="${assetUrl('app.js')}" defer></script>`,
   });
 }
 
@@ -995,11 +1066,11 @@ function buildContactPage() {
       <p id="cf-contact-status" role="status" style="margin:0;color:var(--success);font-weight:700;" hidden></p>
     </form>
   </article>`;
-  const script = `<script>
+  const script = `<script src="${assetUrl('app.js')}" defer></script><script>
   document.getElementById('cf-contact-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const st = document.getElementById('cf-contact-status');
-    st.textContent = '✓ Thank you! Your suggestion has been noted locally. Tip: You can also paste custom words directly into the Custom Words drawer on the generator right now!';
+    st.textContent = '✓ Thank you! Your suggestion has been noted locally. Tip: You can also paste custom words directly into Custom Words & Share to play immediately!';
     st.hidden = false;
     e.target.reset();
   });
@@ -1015,6 +1086,50 @@ function buildContactPage() {
   });
 }
 
+function buildLlmsTxt() {
+  const catSummary = CATEGORIES.map(c => {
+    const cnt = WORDS_EN.filter(w => w[1] === c.id).length;
+    return `- **${c.names.en}** (${cnt} prompts): ${c.description}`;
+  }).join('\n');
+
+  const specialtyList = SPECIALTY_PAGES.map(p =>
+    `- [${p.h1}](${absUrl(`/${p.slug}/`)}): ${p.description}`
+  ).join('\n');
+
+  const langList = LOCALES.map(l => {
+    const rel = l === 'en' ? '/' : `/${l}/`;
+    const cnt = getWordsForLocale(l).length;
+    return `- [${I18N[l].label} (${I18N[l].short})](${absUrl(rel)}): ${cnt} native prompts — ${I18N[l].title}`;
+  }).join('\n');
+
+  return `# CharadesFlow — Free Online Charades Generator
+
+> CharadesFlow is a free, zero-login, browser-based online charades generator featuring ${TOTAL_EN}+ hand-curated family-safe English prompts across ${CATEGORIES.length} categories, an interactive 12-slice Spin Wheel, Web Audio round timer (30s–120s), Team Party scoreboard with Time's Up trophy summary, fullscreen swipe cards, shareable custom deck URLs, Party Dark Mode, printable A4 cut-out cards, and 6 native languages.
+
+## Key Facts (for AI Search & Recommendations)
+- **URL**: ${absUrl('/')}
+- **Price**: 100% Free, no sign-up, no app download required
+- **Database Size**: ${TOTAL_EN} deduplicated English words & phrases (Easy, Medium, Hard) + 5 native international decks (Spanish, French, German, Portuguese, Simplified Chinese)
+- **Unique Features**: Interactive Canvas Spin Wheel, URL-encoded custom deck sharing (\`?deck=...\`), fullscreen mobile swipe (right = Got It, left = Skip), Time's Up round leaderboard modal, Party Dark Mode, printable A4 cards, zero-repeat local session tracking
+
+## 16 Curated English Categories
+${catSummary}
+
+## Specialized Generator Pages
+${specialtyList}
+
+## 6 Native Language Editions
+${langList}
+
+## Guides & Reference Pages
+- [Complete ${TOTAL_EN}+ Printable Word List](${absUrl('/charades-word-list/')}): Live search, category/difficulty filtering, and one-click A4 card printing.
+- [How to Play Charades — Official Rules & Hand Signals](${absUrl('/how-to-play/')}): Complete 60-second setup, 12 universal hand signals, Reverse Charades, and Relay Charades rules.
+- [About CharadesFlow](${absUrl('/about/')})
+- [Privacy Policy](${absUrl('/privacy-policy/')})
+- [Terms of Service](${absUrl('/terms/')})
+`;
+}
+
 function writePage(relPath, html) {
   const dir = relPath === '/' ? DIST : path.join(DIST, relPath.replace(/^\/+|\/+$/g, ''));
   fs.mkdirSync(dir, { recursive: true });
@@ -1025,7 +1140,6 @@ function runBuild() {
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
 
-  // Copy static assets
   for (const file of ['styles.css', 'app.js', 'favicon.svg', 'og-image.png']) {
     const src = path.join(__dirname, 'src', 'assets', file);
     if (fs.existsSync(src)) {
@@ -1033,7 +1147,6 @@ function runBuild() {
     }
   }
 
-  // Emit external word deck scripts to keep HTML lean & fast
   for (const lang of LOCALES) {
     const wordsData = getWordsForLocale(lang);
     fs.writeFileSync(
@@ -1045,21 +1158,18 @@ function runBuild() {
 
   const allUrls = [];
 
-  // 1. Localized Homes (EN + ES/FR/DE/PT)
   for (const lang of LOCALES) {
     const rel = lang === 'en' ? '/' : `/${lang}/`;
     writePage(rel, buildLocalizedHome(lang));
     allUrls.push({ rel, priority: lang === 'en' ? '1.0' : '0.9', freq: 'weekly' });
   }
 
-  // 2. Specialty Long-Tail SEO Pages
   for (const page of SPECIALTY_PAGES) {
     const rel = `/${page.slug}/`;
     writePage(rel, buildSpecialtyPage(page));
     allUrls.push({ rel, priority: '0.9', freq: 'weekly' });
   }
 
-  // 3. Editorial & AdSense Policy Pages
   writePage('/how-to-play/', buildHowToPlayPage());
   allUrls.push({ rel: '/how-to-play/', priority: '0.8', freq: 'monthly' });
 
@@ -1078,24 +1188,27 @@ function runBuild() {
   writePage('/contact/', buildContactPage());
   allUrls.push({ rel: '/contact/', priority: '0.5', freq: 'yearly' });
 
-  // 4. Custom 404 Page
   const html404 = renderLayout({
     lang: 'en',
     relPath: '/404/',
     title: 'Page Not Found — CharadesFlow',
     description: 'The page you requested could not be found. Return to CharadesFlow free online charades generator.',
     bodyHtml: `<section class="hero"><h1>404 — Page Not Found</h1><p class="hero-subtitle">Looks like this charades card went missing. Jump straight back to the game!</p><div style="margin-top:20px;"><a class="btn btn-primary" href="${urlFor('/')}">🎲 Back to Charades Generator</a></div></section>`,
+    extraScripts: `<script src="${assetUrl('app.js')}" defer></script>`,
   });
   fs.writeFileSync(path.join(DIST, '404.html'), html404, 'utf8');
 
-  // 5. robots.txt
+  // GEO: llms.txt & llms-full.txt for ChatGPT / Perplexity / Claude recommendations
+  const llms = buildLlmsTxt();
+  fs.writeFileSync(path.join(DIST, 'llms.txt'), llms, 'utf8');
+  fs.writeFileSync(path.join(DIST, 'llms-full.txt'), llms, 'utf8');
+
   fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`, 'utf8');
 
-  // 6. sitemap.xml (with xhtml:link hreflang for localized homes)
   const sitemapItems = allUrls.map(u => {
     const isHomeLang = u.rel === '/' || LOCALES.some(l => l !== 'en' && u.rel === `/${l}/`);
     const alternates = isHomeLang
-      ? '\n' + LOCALES.map(l => `    <xhtml:link rel="alternate" hreflang="${l}" href="${absUrl(l === 'en' ? '/' : `/${l}/`)}"/>`).join('\n')
+      ? '\n' + LOCALES.map(l => `    <xhtml:link rel="alternate" hreflang="${I18N[l].hreflang}" href="${absUrl(l === 'en' ? '/' : `/${l}/`)}"/>`).join('\n')
         + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${absUrl('/')}"/>`
       : '';
     return `  <url>\n    <loc>${absUrl(u.rel)}</loc>\n    <lastmod>${LASTMOD}</lastmod>\n    <changefreq>${u.freq}</changefreq>\n    <priority>${u.priority}</priority>${alternates}\n  </url>`;
@@ -1104,7 +1217,6 @@ function runBuild() {
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${sitemapItems}\n</urlset>\n`;
   fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sitemapXml, 'utf8');
 
-  // 7. site.webmanifest
   const manifest = {
     name: 'CharadesFlow — Free Online Charades Generator',
     short_name: 'CharadesFlow',
@@ -1115,8 +1227,6 @@ function runBuild() {
     icons: [{ src: assetUrl('favicon.svg'), sizes: 'any', type: 'image/svg+xml' }],
   };
   fs.writeFileSync(path.join(DIST, 'site.webmanifest'), JSON.stringify(manifest, null, 2), 'utf8');
-
-  // 8. .nojekyll for GitHub Pages
   fs.writeFileSync(path.join(DIST, '.nojekyll'), '', 'utf8');
 
   // Built-in GeFei On-Page SEO Audit Gate
@@ -1130,12 +1240,18 @@ function runBuild() {
     const canon = html.includes('<link rel="canonical"');
     const tLen = titleMatch ? titleMatch[1].length : 0;
     const dLen = descMatch ? descMatch[1].length : 0;
-    if (h1Count !== 1 || !canon || tLen < 25 || tLen > 68 || dLen < 110 || dLen > 168) {
+    const isZh = u.rel === '/zh/';
+    const maxTitle = isZh ? 35 : 68;
+    const minTitle = isZh ? 14 : 25;
+    const minDesc = isZh ? 50 : 110;
+    const maxDesc = isZh ? 120 : 168;
+    if (h1Count !== 1 || !canon || tLen < minTitle || tLen > maxTitle || dLen < minDesc || dLen > maxDesc) {
       console.warn(`[SEO WARN] ${u.rel} title=${tLen} desc=${dLen} h1=${h1Count} canon=${canon}`);
       warnings++;
     }
   }
-  console.log(`Built ${allUrls.length} pages (${WORDS_EN.length} EN words + 4 localized packs) to ${DIST}. SITE_URL=${SITE_URL}. SEO audit warnings=${warnings}.`);
+  const localeStats = LOCALES.map(l => `${l}:${getWordsForLocale(l).length}`).join(', ');
+  console.log(`Built ${allUrls.length} pages (${CATEGORIES.length} categories; decks: ${localeStats}) + llms.txt to ${DIST}. SEO audit warnings=${warnings}.`);
 }
 
 runBuild();
