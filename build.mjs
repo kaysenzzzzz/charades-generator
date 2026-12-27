@@ -9,8 +9,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(__dirname, 'dist');
 const SITE_URL = (process.env.SITE_URL || 'https://onlinecharadesgenerator.com').replace(/\/+$/, '');
 const BASE_PATH = (process.env.BASE_PATH ?? '').replace(/\/+$/, '');
-const LASTMOD = '2026-12-26';
+const LASTMOD = '2026-12-27';
 const ASSET_VER = '6';
+const INDEXNOW_KEY = 'c8f4a2e9b1d7403e8a5c6f2d9b4e1a73';
 const TOTAL_EN = WORDS_EN.length;
 
 function esc(s) {
@@ -1229,6 +1230,7 @@ function runBuild() {
   };
   fs.writeFileSync(path.join(DIST, 'site.webmanifest'), JSON.stringify(manifest, null, 2), 'utf8');
   fs.writeFileSync(path.join(DIST, '.nojekyll'), '', 'utf8');
+  fs.writeFileSync(path.join(DIST, `${INDEXNOW_KEY}.txt`), `${INDEXNOW_KEY}\n`, 'utf8');
   if (!BASE_PATH && SITE_URL.startsWith('https://')) {
     const customDomain = new URL(SITE_URL).hostname;
     fs.writeFileSync(path.join(DIST, 'CNAME'), `${customDomain}\n`, 'utf8');
