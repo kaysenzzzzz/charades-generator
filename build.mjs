@@ -162,6 +162,7 @@ ${renderHreflang(isLocalizedHome)}
   <meta name="twitter:image" content="${ogImage}">
   <link rel="stylesheet" href="${assetUrl('styles.css')}">
   <script>(function(){try{var t=localStorage.getItem('charadesflow_theme_v1');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <script defer src="https://www.pvuv.ai/f.js" data-site="5yCapraE" data-api="https://in.pvuv.ai"></script>
 ${schemaScripts}
 </head>
 <body>
@@ -991,7 +992,7 @@ function buildPrivacyPage() {
     <h2>8. EEA, UK &amp; Switzerland Consent (CMP) and Non-Personalized Ads</h2>
     <p>Visitors located in the European Economic Area (EEA), the United Kingdom, and Switzerland will be presented with a Google-certified Consent Management Platform (CMP) notice prior to any personalized advertising cookies being activated. Visitors may choose to accept or decline personalized ads at any time, and may still access every charades category, spin wheel, timer, and printable card feature at 100% full functionality without consenting to personalized ads.</p>
     <h2>9. Analytics &amp; Privacy-First Traffic Measurement</h2>
-    <p>We use privacy-first, cookieless aggregated traffic analytics (Cloudflare Web Analytics) to monitor site uptime, Core Web Vitals performance, and page availability without tracking individual visitors across websites or collecting personally identifiable information.</p>
+    <p>We use privacy-first aggregated traffic analytics (Cloudflare Web Analytics and PVUV.ai) to monitor site uptime, Core Web Vitals performance, bot filtering, and page availability using hashed/non-personal signals without tracking individual visitors across unrelated websites.</p>
     <h2>10. General-Audience &amp; Family-Safe Content</h2>
     <p>CharadesFlow is a general-audience party and classroom game website designed for families, adults, teachers, and youth groups. Dedicated themed pages such as our Kids Charades Generator do not require registration, do not collect personal information from children under 13, and are eligible for non-personalized, family-safe ad serving only.</p>
     <h2>11. Contact Us</h2>
