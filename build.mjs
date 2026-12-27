@@ -10,7 +10,7 @@ const DIST = path.join(__dirname, 'dist');
 const SITE_URL = (process.env.SITE_URL || 'https://onlinecharadesgenerator.com').replace(/\/+$/, '');
 const BASE_PATH = (process.env.BASE_PATH ?? '').replace(/\/+$/, '');
 const LASTMOD = '2026-12-27';
-const ASSET_VER = '6';
+const ASSET_VER = '7';
 const INDEXNOW_KEY = 'c8f4a2e9b1d7403e8a5c6f2d9b4e1a73';
 const TOTAL_EN = WORDS_EN.length;
 
@@ -403,6 +403,7 @@ function renderGeneratorWidget({ lang = 'en', defaultMode = 'quick', defaultCate
           <button type="button" class="pill-btn" id="cf-copy-btn">📋 ${esc(ui.copyWords)}</button>
           <button type="button" class="pill-btn" id="cf-print-btn">🖨️ ${esc(ui.printCards)}</button>
           <button type="button" class="pill-btn" id="cf-custom-toggle">✏️ ${esc(ui.customDeck)}</button>
+          <button type="button" class="pill-btn" id="cf-share-card-btn">📸 Share Score Card</button>
         </div>
         <span style="font-size:0.82rem;color:var(--ink-soft);">Tip: Press <kbd>Space</kbd> for next word or spin</span>
       </div>
@@ -455,7 +456,9 @@ function renderGeneratorWidget({ lang = 'en', defaultMode = 'quick', defaultCate
       </div>
       <div class="podium-list" id="cf-sum-podium"></div>
       <div class="history-chips" id="cf-sum-words" style="margin-bottom:16px;"></div>
-      <div class="modal-actions">
+      <div class="modal-actions" style="flex-wrap:wrap;">
+        <button type="button" class="btn btn-success" id="cf-sum-share-card">📸 Share Result Card</button>
+        <button type="button" class="btn btn-secondary" id="cf-sum-copy-challenge">🔗 Copy Challenge</button>
         <button type="button" class="btn btn-primary" id="cf-sum-next-team">${esc(ui.nextTeamModalBtn)}</button>
         <button type="button" class="btn btn-secondary" id="cf-sum-continue">${esc(ui.continueModalBtn)}</button>
       </div>

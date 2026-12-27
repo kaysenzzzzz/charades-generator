@@ -478,6 +478,217 @@
     elSummaryModal.hidden = false;
   }
 
+  function renderScoreCardBlob() {
+    return new Promise((resolve) => {
+      const c = document.createElement('canvas');
+      c.width = 1080;
+      c.height = 1350;
+      const ctx = c.getContext('2d');
+      if (!ctx) return resolve(null);
+
+      // Festive dark-mode party backdrop
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+      bg.addColorStop(0, '#0f172a');
+      bg.addColorStop(0.55, '#1e1b4b');
+      bg.addColorStop(1, '#18181b');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      // Subtle glowing accents
+      const g1 = ctx.createRadialGradient(220, 260, 20, 220, 260, 420);
+      g1.addColorStop(0, 'rgba(217, 78, 7, 0.32)');
+      g1.addColorStop(1, 'rgba(217, 78, 7, 0)');
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      const g2 = ctx.createRadialGradient(880, 980, 20, 880, 980, 420);
+      g2.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
+      g2.addColorStop(1, 'rgba(99, 102, 241, 0)');
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      // Top badge
+      roundRect(300, 76, 480, 56, 28);
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🎭 CHARADESFLOW • PARTY RESULT', 540, 112);
+
+      // Hero headline
+      const sortedTeams = [...state.teams].sort((a, b) => b.score - a.score);
+      const leader = sortedTeams[0];
+      const hits = state.roundHistory.filter(h => h.status === 'hit').length;
+      const skips = state.roundHistory.filter(h => h.status === 'skip').length;
+      const total = hits + skips;
+      const acc = total > 0 ? `${Math.round((hits / total) * 100)}%` : `${leader?.score || 0} PTS`;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 66px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText(leader && leader.score > 0 ? `👑 ${leader.name} Leads!` : '🎉 Game Night Result', 540, 224);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 30px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText(
+        total > 0
+          ? `${hits} Guessed • ${skips} Skipped • ${acc} Accuracy`
+          : `Can your party beat our score?`,
+        540,
+        282
+      );
+
+      // Team scoreboard card
+      roundRect(84, 340, 912, 340, 32);
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText('TEAM SCOREBOARD', 132, 396);
+
+      sortedTeams.slice(0, 4).forEach((t, i) => {
+        const y = 448 + i * 64;
+        roundRect(132, y - 34, 816, 52, 16);
+        ctx.fillStyle = i === 0 && t.score > 0 ? 'rgba(217, 78, 7, 0.38)' : 'rgba(255,255,255,0.06)';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 30px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${i === 0 && t.score > 0 ? '👑 ' : `#${i + 1} `}${t.name}`, 160, y + 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#fde68a';
+        ctx.fillText(`${t.score} pts`, 920, y + 2);
+      });
+
+      // Best prompts played section
+      roundRect(84, 720, 912, 390, 32);
+      ctx.fillStyle = 'rgba(255,255,255,0.07)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText('MEMORABLE PROMPTS ACTED OUT', 132, 776);
+
+      const sampleWords = (state.roundHistory.length > 0
+        ? state.roundHistory.map(h => `${h.status === 'hit' ? '✓' : '→'} ${h.word}`)
+        : state.history.slice(0, 6).map(w => `🎭 ${w}`)
+      ).slice(0, 6);
+
+      if (sampleWords.length === 0 && state.currentWords.length > 0) {
+        sampleWords.push(`🎭 ${state.currentWords[0].text}`);
+      }
+      if (sampleWords.length === 0) {
+        sampleWords.push('🎭 Popping Champagne', '🎭 Walking a Giant Dog', '🎭 Winning an Oscar');
+      }
+
+      sampleWords.forEach((label, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const bx = 132 + col * 416;
+        const by = 816 + row * 86;
+        roundRect(bx, by, 396, 68, 18);
+        ctx.fillStyle = 'rgba(255,255,255,0.1)';
+        ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '600 26px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.textAlign = 'left';
+        const clipped = label.length > 24 ? `${label.slice(0, 23)}…` : label;
+        ctx.fillText(clipped, bx + 22, by + 43);
+      });
+
+      // Bottom viral CTA pill
+      roundRect(140, 1174, 800, 96, 48);
+      const pillGrad = ctx.createLinearGradient(140, 1174, 940, 1270);
+      pillGrad.addColorStop(0, '#ea580c');
+      pillGrad.addColorStop(1, '#f59e0b');
+      ctx.fillStyle = pillGrad;
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 34px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText('PLAY FREE • onlinecharadesgenerator.com', 540, 1234);
+
+      c.toBlob((blob) => resolve(blob), 'image/png');
+    });
+  }
+
+  function buildChallengeText() {
+    const sortedTeams = [...state.teams].sort((a, b) => b.score - a.score);
+    const leader = sortedTeams[0];
+    const hits = state.roundHistory.filter(h => h.status === 'hit').length;
+    const total = state.roundHistory.length;
+    const scorePart = leader && leader.score > 0
+      ? `${leader.name} led with ${leader.score} pts`
+      : (total > 0 ? `We guessed ${hits}/${total} prompts` : 'We just played a wild round of Charades');
+    return `🎭 ${scorePart} on CharadesFlow! Can your team beat us? Play free (no login): ${location.origin}${location.pathname}`;
+  }
+
+  async function shareScoreCard(triggerBtn) {
+    const orig = triggerBtn ? triggerBtn.textContent : '';
+    if (triggerBtn) triggerBtn.textContent = '⏳ Creating Card...';
+    try {
+      const blob = await renderScoreCardBlob();
+      if (!blob) throw new Error('no-blob');
+      const file = new File([blob], 'charadesflow-result.png', { type: 'image/png' });
+      const text = buildChallengeText();
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: 'CharadesFlow Party Result', text, files: [file] });
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'charadesflow-result.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }
+      if (triggerBtn) {
+        triggerBtn.textContent = '✓ Card Ready!';
+        setTimeout(() => { triggerBtn.textContent = orig; }, 2200);
+      }
+    } catch {
+      if (triggerBtn) triggerBtn.textContent = orig;
+    }
+  }
+
+  $('cf-share-card-btn')?.addEventListener('click', (e) => shareScoreCard(e.currentTarget));
+  $('cf-sum-share-card')?.addEventListener('click', (e) => shareScoreCard(e.currentTarget));
+  $('cf-sum-copy-challenge')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    const orig = btn.textContent;
+    const text = buildChallengeText();
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => { btn.textContent = orig; }, 2000);
+    } catch {
+      window.prompt('Copy your party challenge:', text);
+    }
+  });
+
   function startTimer() {
     if (state.timerRunning) return;
     if (state.timeLeft <= 0) state.timeLeft = state.timerDuration;
