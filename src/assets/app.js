@@ -518,16 +518,16 @@
       }
 
       // Top badge
-      roundRect(300, 76, 480, 56, 28);
+      roundRect(220, 76, 640, 56, 28);
       ctx.fillStyle = 'rgba(255,255,255,0.12)';
       ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.22)';
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.fillStyle = '#fde68a';
-      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('🎭 CHARADESFLOW • PARTY RESULT', 540, 112);
+      ctx.fillText(UI.cardBadge || '🎭 CHARADESFLOW • PARTY RESULT', 540, 112, 600);
 
       // Hero headline
       const sortedTeams = [...state.teams].sort((a, b) => b.score - a.score);
@@ -535,20 +535,25 @@
       const hits = state.roundHistory.filter(h => h.status === 'hit').length;
       const skips = state.roundHistory.filter(h => h.status === 'skip').length;
       const total = hits + skips;
-      const acc = total > 0 ? `${Math.round((hits / total) * 100)}%` : `${leader?.score || 0} PTS`;
+      const ptsUnit = UI.cardPts || 'pts';
+      const acc = total > 0 ? `${Math.round((hits / total) * 100)}%` : `${leader?.score || 0} ${ptsUnit}`;
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 66px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      ctx.fillText(leader && leader.score > 0 ? `👑 ${leader.name} Leads!` : '🎉 Game Night Result', 540, 224);
+      ctx.font = '800 62px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
+      const headline = leader && leader.score > 0
+        ? `👑 ${leader.name} ${UI.cardLeadsSuffix || 'Leads!'}`
+        : (UI.cardTitleFallback || '🎉 Game Night Result');
+      ctx.fillText(headline, 540, 224, 920);
 
       ctx.fillStyle = '#cbd5e1';
-      ctx.font = '600 30px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.font = '600 30px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
       ctx.fillText(
         total > 0
-          ? `${hits} Guessed • ${skips} Skipped • ${acc} Accuracy`
-          : `Can your party beat our score?`,
+          ? `${UI.roundHits || 'Guessed'}: ${hits} • ${UI.roundSkips || 'Skipped'}: ${skips} • ${acc}`
+          : (UI.cardSubFallback || 'Can your party beat our score?'),
         540,
-        282
+        282,
+        920
       );
 
       // Team scoreboard card
@@ -561,8 +566,8 @@
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      ctx.fillText('TEAM SCOREBOARD', 132, 396);
+      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
+      ctx.fillText(UI.cardScoreboard || 'TEAM SCOREBOARD', 132, 396, 800);
 
       sortedTeams.slice(0, 4).forEach((t, i) => {
         const y = 448 + i * 64;
@@ -570,12 +575,12 @@
         ctx.fillStyle = i === 0 && t.score > 0 ? 'rgba(217, 78, 7, 0.38)' : 'rgba(255,255,255,0.06)';
         ctx.fill();
         ctx.fillStyle = '#ffffff';
-        ctx.font = '700 30px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.font = '700 30px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(`${i === 0 && t.score > 0 ? '👑 ' : `#${i + 1} `}${t.name}`, 160, y + 2);
+        ctx.fillText(`${i === 0 && t.score > 0 ? '👑 ' : `#${i + 1} `}${t.name}`, 160, y + 2, 560);
         ctx.textAlign = 'right';
         ctx.fillStyle = '#fde68a';
-        ctx.fillText(`${t.score} pts`, 920, y + 2);
+        ctx.fillText(`${t.score} ${ptsUnit}`, 920, y + 2, 180);
       });
 
       // Best prompts played section
@@ -588,8 +593,8 @@
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      ctx.fillText('MEMORABLE PROMPTS ACTED OUT', 132, 776);
+      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
+      ctx.fillText(UI.cardPromptsTitle || 'MEMORABLE PROMPTS ACTED OUT', 132, 776, 800);
 
       const sampleWords = (state.roundHistory.length > 0
         ? state.roundHistory.map(h => `${h.status === 'hit' ? '✓' : '→'} ${h.word}`)
@@ -599,8 +604,8 @@
       if (sampleWords.length === 0 && state.currentWords.length > 0) {
         sampleWords.push(`🎭 ${state.currentWords[0].text}`);
       }
-      if (sampleWords.length === 0) {
-        sampleWords.push('🎭 Popping Champagne', '🎭 Walking a Giant Dog', '🎭 Winning an Oscar');
+      if (sampleWords.length === 0 && WORDS.length > 0) {
+        WORDS.slice(0, 3).forEach(w => sampleWords.push(`🎭 ${w.text}`));
       }
 
       sampleWords.forEach((label, idx) => {
@@ -612,23 +617,22 @@
         ctx.fillStyle = 'rgba(255,255,255,0.1)';
         ctx.fill();
         ctx.fillStyle = '#f8fafc';
-        ctx.font = '600 26px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.font = '600 25px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
         ctx.textAlign = 'left';
-        const clipped = label.length > 24 ? `${label.slice(0, 23)}…` : label;
-        ctx.fillText(clipped, bx + 22, by + 43);
+        ctx.fillText(label, bx + 20, by + 43, 356);
       });
 
       // Bottom viral CTA pill
-      roundRect(140, 1174, 800, 96, 48);
-      const pillGrad = ctx.createLinearGradient(140, 1174, 940, 1270);
+      roundRect(100, 1174, 880, 96, 48);
+      const pillGrad = ctx.createLinearGradient(100, 1174, 980, 1270);
       pillGrad.addColorStop(0, '#ea580c');
       pillGrad.addColorStop(1, '#f59e0b');
       ctx.fillStyle = pillGrad;
       ctx.fill();
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 34px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      ctx.fillText('PLAY FREE • onlinecharadesgenerator.com', 540, 1234);
+      ctx.font = '800 32px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
+      ctx.fillText(UI.cardCta || 'PLAY FREE • onlinecharadesgenerator.com', 540, 1234, 820);
 
       c.toBlob((blob) => resolve(blob), 'image/png');
     });
@@ -639,22 +643,23 @@
     const leader = sortedTeams[0];
     const hits = state.roundHistory.filter(h => h.status === 'hit').length;
     const total = state.roundHistory.length;
+    const ptsUnit = UI.cardPts || 'pts';
     const scorePart = leader && leader.score > 0
-      ? `${leader.name} led with ${leader.score} pts`
-      : (total > 0 ? `We guessed ${hits}/${total} prompts` : 'We just played a wild round of Charades');
-    return `🎭 ${scorePart} on CharadesFlow! Can your team beat us? Play free (no login): ${location.origin}${location.pathname}`;
+      ? `${leader.name} (${leader.score} ${ptsUnit})`
+      : (total > 0 ? `${UI.roundHits || 'Guessed'} ${hits}/${total}` : 'CharadesFlow');
+    return `🎭 ${scorePart} — ${UI.challengePlayText || 'Can your team beat us? Play free:'} ${location.origin}${location.pathname}`;
   }
 
   async function shareScoreCard(triggerBtn) {
     const orig = triggerBtn ? triggerBtn.textContent : '';
-    if (triggerBtn) triggerBtn.textContent = '⏳ Creating Card...';
+    if (triggerBtn) triggerBtn.textContent = `⏳ ${UI.creatingCard || 'Creating Card...'}`;
     try {
       const blob = await renderScoreCardBlob();
       if (!blob) throw new Error('no-blob');
       const file = new File([blob], 'charadesflow-result.png', { type: 'image/png' });
       const text = buildChallengeText();
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ title: 'CharadesFlow Party Result', text, files: [file] });
+        await navigator.share({ title: 'CharadesFlow', text, files: [file] });
       } else {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -666,7 +671,7 @@
         setTimeout(() => URL.revokeObjectURL(url), 4000);
       }
       if (triggerBtn) {
-        triggerBtn.textContent = '✓ Card Ready!';
+        triggerBtn.textContent = `✓ ${UI.cardReady || 'Card Ready!'}`;
         setTimeout(() => { triggerBtn.textContent = orig; }, 2200);
       }
     } catch {
@@ -682,10 +687,10 @@
     const text = buildChallengeText();
     try {
       await navigator.clipboard.writeText(text);
-      btn.textContent = '✓ Copied!';
+      btn.textContent = `✓ ${UI.copied || 'Copied!'}`;
       setTimeout(() => { btn.textContent = orig; }, 2000);
     } catch {
-      window.prompt('Copy your party challenge:', text);
+      window.prompt('Copy:', text);
     }
   });
 

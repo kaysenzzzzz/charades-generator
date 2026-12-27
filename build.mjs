@@ -10,7 +10,7 @@ const DIST = path.join(__dirname, 'dist');
 const SITE_URL = (process.env.SITE_URL || 'https://onlinecharadesgenerator.com').replace(/\/+$/, '');
 const BASE_PATH = (process.env.BASE_PATH ?? '').replace(/\/+$/, '');
 const LASTMOD = '2026-12-27';
-const ASSET_VER = '7';
+const ASSET_VER = '8';
 const INDEXNOW_KEY = 'c8f4a2e9b1d7403e8a5c6f2d9b4e1a73';
 const TOTAL_EN = WORDS_EN.length;
 
@@ -409,7 +409,7 @@ function renderGeneratorWidget({ lang = 'en', defaultMode = 'quick', defaultCate
           <button type="button" class="pill-btn" id="cf-copy-btn">📋 ${esc(ui.copyWords)}</button>
           <button type="button" class="pill-btn" id="cf-print-btn">🖨️ ${esc(ui.printCards)}</button>
           <button type="button" class="pill-btn" id="cf-custom-toggle">✏️ ${esc(ui.customDeck)}</button>
-          <button type="button" class="pill-btn" id="cf-share-card-btn">📸 Share Score Card</button>
+          <button type="button" class="pill-btn" id="cf-share-card-btn">📸 ${esc(ui.shareCardBtn)}</button>
         </div>
         <span style="font-size:0.82rem;color:var(--ink-soft);">Tip: Press <kbd>Space</kbd> for next word or spin</span>
       </div>
@@ -463,8 +463,8 @@ function renderGeneratorWidget({ lang = 'en', defaultMode = 'quick', defaultCate
       <div class="podium-list" id="cf-sum-podium"></div>
       <div class="history-chips" id="cf-sum-words" style="margin-bottom:16px;"></div>
       <div class="modal-actions" style="flex-wrap:wrap;">
-        <button type="button" class="btn btn-success" id="cf-sum-share-card">📸 Share Result Card</button>
-        <button type="button" class="btn btn-secondary" id="cf-sum-copy-challenge">🔗 Copy Challenge</button>
+        <button type="button" class="btn btn-success" id="cf-sum-share-card">📸 ${esc(ui.shareResultBtn)}</button>
+        <button type="button" class="btn btn-secondary" id="cf-sum-copy-challenge">🔗 ${esc(ui.copyChallengeBtn)}</button>
         <button type="button" class="btn btn-primary" id="cf-sum-next-team">${esc(ui.nextTeamModalBtn)}</button>
         <button type="button" class="btn btn-secondary" id="cf-sum-continue">${esc(ui.continueModalBtn)}</button>
       </div>
@@ -1064,39 +1064,38 @@ function buildContactPage() {
     <p class="hero-subtitle">${esc(p.subtitle)}</p>
   </section>
   <article class="prose-card">
-    <h2>Send Feedback or Suggest Charades Words</h2>
-    <p>Got a hilarious phrase that made your whole living room laugh, spotted a typo, or want us to add a new language pack? Send us a note below or email <strong>support@onlinecharadesgenerator.com</strong> — we review every word suggestion and bug report personally.</p>
-    <form class="form-grid" id="cf-contact-form">
-      <div class="form-field">
-        <label for="c-name">Your Name</label>
-        <input id="c-name" name="name" type="text" required placeholder="Alex">
+    <h2>Email the CharadesFlow Team Directly</h2>
+    <p>Got a hilarious charades phrase that made your whole living room laugh, spotted a bug or translation issue, or need to report an inappropriate custom deck link? Send us an email directly — we read every message personally and typically reply within <strong>24–48 hours</strong>.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:18px 0 22px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--bg);">
+      <div style="flex:1;min-width:220px;">
+        <div style="font-size:0.82rem;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.04em;">Direct Support &amp; Word Submissions</div>
+        <div style="font-size:1.15rem;font-weight:800;margin-top:4px;word-break:break-all;">support@onlinecharadesgenerator.com</div>
       </div>
-      <div class="form-field">
-        <label for="c-topic">Topic</label>
-        <select id="c-topic" name="topic">
-          <option value="word">Suggest New Charades Words</option>
-          <option value="bug">Report a Bug or Issue</option>
-          <option value="lang">Translation / Language Request</option>
-          <option value="general">General Inquiry</option>
-        </select>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn btn-primary" href="mailto:support@onlinecharadesgenerator.com?subject=CharadesFlow%20Feedback">✉️ Open Email App</a>
+        <button type="button" class="btn btn-secondary" id="cf-copy-email">📋 Copy Email</button>
       </div>
-      <div class="form-field">
-        <label for="c-msg">Message or Suggested Words</label>
-        <textarea id="c-msg" name="message" rows="5" required placeholder="Share your charades ideas or feedback..."></textarea>
-      </div>
-      <div>
-        <button type="submit" class="btn btn-primary">Send Feedback</button>
-      </div>
-      <p id="cf-contact-status" role="status" style="margin:0;color:var(--success);font-weight:700;" hidden></p>
-    </form>
+    </div>
+    <h2>What You Can Email Us About</h2>
+    <ul>
+      <li><strong>Suggest New Charades Words:</strong> Share your favorite Movies, Kids, Bible, Holiday, or Funny prompts and tell us which category and difficulty fits best.</li>
+      <li><strong>Report a Bug or Mobile Issue:</strong> Let us know your device/browser and what happened so we can fix it fast.</li>
+      <li><strong>Translation Improvements:</strong> Help refine our native Spanish, French, German, Portuguese, or Chinese decks.</li>
+      <li><strong>Privacy, Copyright, or Custom Deck Reports:</strong> Contact us anytime regarding privacy inquiries, attribution, or misuse of shared links.</li>
+    </ul>
+    <p style="margin-top:16px;">Want to play your own inside jokes right now without waiting? Open <strong>Custom Words &amp; Share</strong> on the <a href="${urlFor('/')}">Charades Generator</a> to play immediately in your browser.</p>
   </article>`;
   const script = `<script src="${assetUrl('app.js')}" defer></script><script>
-  document.getElementById('cf-contact-form')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const st = document.getElementById('cf-contact-status');
-    st.textContent = '✓ Thank you! Your suggestion has been noted locally. Tip: You can also paste custom words directly into Custom Words & Share to play immediately!';
-    st.hidden = false;
-    e.target.reset();
+  document.getElementById('cf-copy-email')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    const orig = btn.textContent;
+    try {
+      await navigator.clipboard.writeText('support@onlinecharadesgenerator.com');
+      btn.textContent = '✓ Email Copied!';
+      setTimeout(() => { btn.textContent = orig; }, 2000);
+    } catch {
+      window.prompt('Copy our support email:', 'support@onlinecharadesgenerator.com');
+    }
   });
   </script>`;
   return renderLayout({
