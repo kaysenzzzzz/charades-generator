@@ -1,19 +1,18 @@
-# CharadesFlow — Free Online Charades Generator
+# CharadesFlow — Online Charades Generator (`onlinecharadesgenerator.com`)
 
-A fast, zero-dependency, SEO-optimized multilingual online charades generator built following GeFei SEO best practices:
+Live Site: https://onlinecharadesgenerator.com/
 
-- **560+ curated family-safe English prompts** across 10 categories & 3 difficulty levels (Easy / Medium / Hard)
-- **Native multilingual landing pages** (`/`, `/es/`, `/fr/`, `/de/`, `/pt/`) with reciprocal `hreflang` and `sitemap.xml`
-- **Long-tail SEO landing pages**: Online, Kids, Movies, Holiday & New Year 2027, Hard & Adults, 560+ Printable Word List, How to Play
-- **Interactive Party Features**: Quick & Team Party modes, Web Audio countdown timer, Fullscreen Party Card, Custom Words drawer, no-repeat session shuffle, and printable A4 cut-out cards
-- **AdSense-ready legal & editorial pages**: About, Privacy Policy (GDPR/CCPA/AdSense disclosures), Terms of Service, Contact
+A fast, zero-dependency, SEO- & GEO-optimized multilingual online charades generator built following GeFei SEO best practices:
+
+- **1,019 curated family-safe English prompts** across 16 categories & 3 difficulty levels (Easy / Medium / Hard)
+- **6 native language editions** (`/`, `/es/`, `/fr/`, `/de/`, `/pt/`, `/zh/` — 1,651 prompts total) with reciprocal `hreflang`, `sitemap.xml`, and `llms.txt`
+- **9 long-tail SEO landing pages**: Spin Wheel (`/charades-wheel/`), Online, Kids, Movies, Disney & Cartoons, Bible & Sunday School, Songs & Books, Holiday & New Year 2027, Hard & Adults
+- **Interactive Party Features**: Quick Card, 12-Slice Canvas Spin Wheel, Team Party scoreboard, Web Audio timer, Time's Up trophy modal, Fullscreen touch-swipe cards, Party Dark Mode, shareable custom deck URLs (`?deck=...`), and printable A4 cut-out cards
+- **AdSense-ready legal & editorial pages**: 1,000+ Printable Word List, Official Rules & Hand Signals, About, Privacy Policy, Terms of Service, Contact
 
 ## Build
 
 ```bash
-# Default (GitHub Pages subpath)
+# Production build for https://onlinecharadesgenerator.com (writes CNAME automatically)
 npm run build
-
-# Custom root domain (e.g., Cloudflare Pages / Vercel)
-SITE_URL="https://yourdomain.com" BASE_PATH="" node build.mjs
 ```
