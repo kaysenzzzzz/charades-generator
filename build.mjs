@@ -986,8 +986,16 @@ function buildPrivacyPage() {
     <p>Our kids and school charades categories are designed for family-safe gameplay supervised by parents or educators. We do not knowingly collect personal data from children under 13 (or the applicable age of digital consent in your jurisdiction).</p>
     <h2>6. Your Privacy Rights (GDPR / CCPA)</h2>
     <p>Because we do not maintain user accounts or personal profiles, you can exercise privacy controls directly via your browser cookie/storage settings and the ad opt-out links above.</p>
-    <h2>7. Contact Us</h2>
-    <p>If you have questions about this Privacy Policy, please reach out via our <a href="${urlFor('/contact/')}">Contact page</a>.</p>
+    <h2>7. Custom Word Decks &amp; Client-Side Storage</h2>
+    <p>When you use our Custom Words &amp; Share feature, your custom prompts are processed exclusively inside your own browser using <code>localStorage</code> or encoded into the shareable URL parameter (<code>?deck=...</code>). We do not upload, store, log, or host user-submitted custom word decks on any server. Clearing your browser storage or closing the shared link immediately removes your custom deck data.</p>
+    <h2>8. EEA, UK &amp; Switzerland Consent (CMP) and Non-Personalized Ads</h2>
+    <p>Visitors located in the European Economic Area (EEA), the United Kingdom, and Switzerland will be presented with a Google-certified Consent Management Platform (CMP) notice prior to any personalized advertising cookies being activated. Visitors may choose to accept or decline personalized ads at any time, and may still access every charades category, spin wheel, timer, and printable card feature at 100% full functionality without consenting to personalized ads.</p>
+    <h2>9. Analytics &amp; Privacy-First Traffic Measurement</h2>
+    <p>We use privacy-first, cookieless aggregated traffic analytics (Cloudflare Web Analytics) to monitor site uptime, Core Web Vitals performance, and page availability without tracking individual visitors across websites or collecting personally identifiable information.</p>
+    <h2>10. General-Audience &amp; Family-Safe Content</h2>
+    <p>CharadesFlow is a general-audience party and classroom game website designed for families, adults, teachers, and youth groups. Dedicated themed pages such as our Kids Charades Generator do not require registration, do not collect personal information from children under 13, and are eligible for non-personalized, family-safe ad serving only.</p>
+    <h2>11. Contact Us</h2>
+    <p>If you have questions about this Privacy Policy, data practices, or ad consent settings, please email <strong>support@onlinecharadesgenerator.com</strong> or visit our <a href="${urlFor('/contact/')}">Contact page</a>.</p>
   </article>`;
   return renderLayout({
     lang: 'en',
@@ -1017,10 +1025,12 @@ function buildTermsPage() {
     <p>You agree not to scrape, mirror, or republish our entire curated database as a competing commercial product, nor attempt to disrupt site availability.</p>
     <h2>4. Intellectual Property</h2>
     <p>Site design, source code, and curated game guides belong to CharadesFlow. Movie, song, book, and character titles appearing as acting prompts remain the trademarks of their respective owners and are used strictly for nominative gameplay reference.</p>
-    <h2>5. Disclaimer of Warranties</h2>
+    <h2>5. User-Generated Custom Decks (UGC Policy)</h2>
+    <p>Our optional Custom Words &amp; Share tool lets players temporarily encode their own party word list into a client-side link (<code>?deck=...</code>). Custom prompts are never stored on or published by CharadesFlow servers. By creating or sharing a custom link, you agree not to include hate speech, harassment, sexually explicit material, violent threats, illegal content, or personally identifiable information. If you encounter an inappropriate shared link or wish to report misuse, please contact <strong>support@onlinecharadesgenerator.com</strong> for review within 24–48 hours.</p>
+    <h2>6. Disclaimer of Warranties</h2>
     <p>The service is provided "as is" without warranties of any kind. We strive for 100% uptime and accuracy but do not guarantee uninterrupted operation.</p>
-    <h2>6. Contact</h2>
-    <p>Questions about these terms? Visit our <a href="${urlFor('/contact/')}">Contact page</a>.</p>
+    <h2>7. Contact</h2>
+    <p>Questions about these terms? Email <strong>support@onlinecharadesgenerator.com</strong> or visit our <a href="${urlFor('/contact/')}">Contact page</a>.</p>
   </article>`;
   return renderLayout({
     lang: 'en',
