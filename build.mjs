@@ -214,6 +214,12 @@ ${schemaScripts}
             <li><a href="${urlFor('/bible-charades-generator/')}">Bible Charades Generator</a></li>
             <li><a href="${urlFor('/holiday-new-year-charades/')}">Holiday &amp; NYE 2027 Deck</a></li>
             <li><a href="${urlFor('/hard-charades-for-adults/')}">Hard Charades for Adults</a></li>
+            <li><a href="${urlFor('/funny-charades-words/')}">Funny Charades Words</a></li>
+            <li><a href="${urlFor('/animal-charades-generator/')}">Animal Charades Generator</a></li>
+            <li><a href="${urlFor('/action-charades-words/')}">Action Charades Words</a></li>
+            <li><a href="${urlFor('/printable-charades-cards/')}">Printable Charades Cards</a></li>
+            <li><a href="${urlFor('/zoom-charades-generator/')}">Zoom Virtual Charades</a></li>
+            <li><a href="${urlFor('/esl-charades-for-teachers/')}">ESL Classroom Charades</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -699,7 +705,9 @@ function buildSpecialtyPage(page) {
       </ul>
     </div>`).join('');
 
-  const siblingLinks = SPECIALTY_PAGES.filter(p => p.slug !== page.slug).slice(0, 6).map(p => `
+  const curIdx = SPECIALTY_PAGES.findIndex(p => p.slug === page.slug);
+  const rotated = [...SPECIALTY_PAGES.slice(curIdx + 1), ...SPECIALTY_PAGES.slice(0, Math.max(0, curIdx))];
+  const siblingLinks = rotated.slice(0, 6).map(p => `
     <a class="info-card mode-link-card" href="${urlFor(`/${p.slug}/`)}">
       <div><h3>${esc(p.h1)}</h3><p>${esc(p.description)}</p></div>
       <span class="mode-link-cta">Try this deck →</span>
