@@ -7,10 +7,10 @@ import { SPECIALTY_PAGES, EDITORIAL_PAGES } from './src/data/pages.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(__dirname, 'dist');
-const SITE_URL = (process.env.SITE_URL || 'https://kaysenzzzzz.github.io/charades-generator').replace(/\/+$/, '');
-const BASE_PATH = (process.env.BASE_PATH ?? '/charades-generator').replace(/\/+$/, '');
+const SITE_URL = (process.env.SITE_URL || 'https://onlinecharadesgenerator.com').replace(/\/+$/, '');
+const BASE_PATH = (process.env.BASE_PATH ?? '').replace(/\/+$/, '');
 const LASTMOD = '2026-12-26';
-const ASSET_VER = '5';
+const ASSET_VER = '6';
 const TOTAL_EN = WORDS_EN.length;
 
 function esc(s) {
@@ -1042,7 +1042,7 @@ function buildContactPage() {
   </section>
   <article class="prose-card">
     <h2>Send Feedback or Suggest Charades Words</h2>
-    <p>Got a hilarious phrase that made your whole living room laugh, spotted a typo, or want us to add a new language pack? Send us a note below or email <strong>hello@charadesflow.example</strong> (placeholder contact — replace with your custom domain email before AdSense submission).</p>
+    <p>Got a hilarious phrase that made your whole living room laugh, spotted a typo, or want us to add a new language pack? Send us a note below or email <strong>support@onlinecharadesgenerator.com</strong> — we review every word suggestion and bug report personally.</p>
     <form class="form-grid" id="cf-contact-form">
       <div class="form-field">
         <label for="c-name">Your Name</label>
@@ -1229,6 +1229,10 @@ function runBuild() {
   };
   fs.writeFileSync(path.join(DIST, 'site.webmanifest'), JSON.stringify(manifest, null, 2), 'utf8');
   fs.writeFileSync(path.join(DIST, '.nojekyll'), '', 'utf8');
+  if (!BASE_PATH && SITE_URL.startsWith('https://')) {
+    const customDomain = new URL(SITE_URL).hostname;
+    fs.writeFileSync(path.join(DIST, 'CNAME'), `${customDomain}\n`, 'utf8');
+  }
 
   // Built-in GeFei On-Page SEO Audit Gate
   let warnings = 0;
