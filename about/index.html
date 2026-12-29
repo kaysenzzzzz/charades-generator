@@ -2,15 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>About CharadesFlow — Our Mission &amp; Word Curation Standards</title>
   <meta name="description" content="Learn how CharadesFlow curates 1,000+ actable, family-safe charades words across 16 categories and 6 languages for fast, zero-friction game nights.">
   <meta name="author" content="CharadesFlow">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#d94e07">
+  <meta name="theme-color" content="#ffd43b">
   <link rel="canonical" href="https://onlinecharadesgenerator.com/about/">
 
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CharadesFlow">
@@ -21,126 +22,74 @@
   <meta property="og:image" content="https://onlinecharadesgenerator.com/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="CharadesFlow Free Online Charades Generator with 1,000+ Words, Spin Wheel, Timer and Team Scoreboard">
+  <meta property="og:image:alt" content="CharadesFlow, Free Online Charades Generator. A pink charades card reads: Walking a giant invisible dog.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="About CharadesFlow — Our Mission &amp; Word Curation Standards">
   <meta name="twitter:description" content="Learn how CharadesFlow curates 1,000+ actable, family-safe charades words across 16 categories and 6 languages for fast, zero-friction game nights.">
   <meta name="twitter:image" content="https://onlinecharadesgenerator.com/assets/og-image.png">
-  <link rel="stylesheet" href="/assets/styles.css?v=8">
-  <script>(function(){try{var t=localStorage.getItem('charadesflow_theme_v1');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <script defer src="https://www.pvuv.ai/f.js" data-site="5yCapraE" data-api="https://in.pvuv.ai"></script>
+  <link rel="preload" href="/assets/party-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/styles.css?v=9">
+  <script>(function(d){var t;try{t=localStorage.getItem('charadesflow_theme_v1')}catch(e){}d.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})(document.documentElement)</script>
+  <script defer src="https://www.pvuv.ai/f.js" data-site="5yCapraE" data-api="https://in.pvuv.ai" data-sensors="off"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Charades Generator","item":"https://onlinecharadesgenerator.com/"},{"@type":"ListItem","position":2,"name":"About","item":"https://onlinecharadesgenerator.com/about/"}]}</script>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="/">
-        <span class="brand-mark" aria-hidden="true">🎭</span>
-        <span>CharadesFlow</span>
-      </a>
-      <nav class="main-nav" aria-label="Main navigation">
-        <a href="/">Generator</a><a href="/charades-wheel/">Wheel</a><a href="/online-charades-generator/">Online</a><a href="/kids-charades-generator/">Kids</a><a href="/movies-charades-generator/">Movies</a><a href="/disney-cartoon-charades/">Disney</a><a href="/holiday-new-year-charades/">NYE 2027</a><a href="/bible-charades-generator/">Bible</a><a href="/charades-word-list/">1,000+ List</a><a href="/how-to-play/">Rules</a>
+  <a class="skip" href="#main-content">Skip to main content</a>
+  <header class="top">
+    <div class="shell">
+      <a class="brand" href="/"><img src="/assets/favicon.svg" alt="" width="36" height="36"><span>CharadesFlow</span></a>
+      <nav id="cf-nav" aria-label="Menu">
+        <div class="links"><a href="/">Generator</a><a href="/charades-wheel/">Wheel</a><a href="/kids-charades-generator/">Kids</a><a href="/movies-charades-generator/">Movies</a><a href="/disney-cartoon-charades/">Disney</a><a href="/holiday-new-year-charades/">New Year</a><a href="/bible-charades-generator/">Bible</a><a href="/charades-word-list/">Word List</a><a href="/how-to-play/">Rules</a></div>
+        <div class="langs" role="group" aria-label="Language"><a href="/" hreflang="en" lang="en" aria-label="English" aria-current="true">EN</a><a href="/es/" hreflang="es" lang="es" aria-label="Español">ES</a><a href="/fr/" hreflang="fr" lang="fr" aria-label="Français">FR</a><a href="/de/" hreflang="de" lang="de" aria-label="Deutsch">DE</a><a href="/pt/" hreflang="pt" lang="pt" aria-label="Português">PT</a><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" aria-label="简体中文">中文</a></div>
       </nav>
-      <div class="header-tools">
-        <button type="button" class="theme-toggle-btn" id="cf-theme-toggle" aria-label="Toggle dark party theme">🌙 Dark</button>
-        <div class="lang-switcher" aria-label="Language switcher">
-          <a href="/" class="active" hreflang="en" lang="en">EN</a><a href="/es/" class="" hreflang="es" lang="es">ES</a><a href="/fr/" class="" hreflang="fr" lang="fr">FR</a><a href="/de/" class="" hreflang="de" lang="de">DE</a><a href="/pt/" class="" hreflang="pt" lang="pt">PT</a><a href="/zh/" class="" hreflang="zh-Hans" lang="zh-Hans">中文</a>
-        </div>
-      </div>
+      <button type="button" class="icon-btn" id="cf-theme" aria-pressed="false" aria-label="Dark mode"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></svg></button>
+      <button type="button" class="icon-btn" id="cf-menu" aria-expanded="false" aria-controls="cf-nav" aria-label="Menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </header>
-
-  
-  <nav class="breadcrumbs container" aria-label="Breadcrumb">
-    <ol>
-      <li><a href="/">Charades Generator</a></li><li aria-current="page">About</li>
-    </ol>
-  </nav>
-
-  <main id="main-content" class="container">
+  <main id="main-content">
+    <div class="table">
+      <div class="shell title"><h1>About CharadesFlow</h1></div>
+      
+      <p class="shell sub">Built so family game nights, classroom breaks, and parties can start in seconds.</p>
+      <nav class="crumbs shell" aria-label="Breadcrumb"><ol><li><a href="/">Charades Generator</a></li><li aria-current="page">About</li></ol></nav>
+    </div>
     
-  <section class="hero">
-    <h1>About CharadesFlow</h1>
-    <p class="hero-subtitle">Built to make every family game night, classroom break, and party start in under ten seconds.</p>
-  </section>
-  <article class="prose-card">
-    <h2>Why We Built CharadesFlow</h2>
-    <p>Too many online party game generators feel cluttered, recycle the same 20 boring nouns, or hide basic features like timers, spin wheels, and team scoreboards behind app installs and paywalls. We built CharadesFlow to be the fastest, cleanest, and most genuinely playable online charades tool on any screen.</p>
-    <h2>Our Word Curation Standards</h2>
-    <p>Every one of our 1019+ English prompts across 16 categories — plus our 5 native international decks (Spanish, French, German, Portuguese, and Simplified Chinese) — is manually reviewed against four practical criteria:</p>
-    <ul>
-      <li><strong>Actability First:</strong> Every prompt can be physically acted out without needing obscure trivia or awkward props.</li>
-      <li><strong>Clear Difficulty Tiers:</strong> Easy cards are immediately recognizable for kids and newcomers; Medium cards add comedic movement; Hard cards deliver clever adult scenarios and idioms.</li>
-      <li><strong>Family, Classroom &amp; Church Friendly:</strong> Zero profanity, zero offensive stereotypes, and safe for multi-generational holiday tables, schools, and Sunday youth groups.</li>
-      <li><strong>Built-In Acting Hints:</strong> Optional one-line movement clues help shy players jump into the spotlight with confidence.</li>
-    </ul>
-    <h2>Fast, Private &amp; Accessible by Design</h2>
-    <p>CharadesFlow runs directly in your browser using lightweight static HTML, semantic accessibility landmarks, touch swipe gestures, keyboard shortcuts, and local browser storage — meaning your custom word decks and team scores stay private on your own device unless you explicitly choose to copy a Share Link.</p>
-    <p>Have ideas for new categories or words? <a href="/contact/">Reach out through our Contact page</a>.</p>
-  </article>
+    <article class="shell part prose">
+      <h2>Why We Built CharadesFlow</h2>
+      <p>Many online party games are cluttered, repeat the same few words, or hide the timer, wheel and scoreboard behind an app install. We wanted a charades page that opens fast and has everything on one screen.</p>
+      <h2>How We Choose Words</h2>
+      <p>There are 1,020 English prompts in 16 categories, plus decks written for Spanish, French, German, Portuguese and Simplified Chinese. We pick words against four rules:</p>
+      <ul>
+        <li><strong>Easy to act:</strong> you can act it out without props or obscure trivia.</li>
+        <li><strong>Clear levels:</strong> Easy cards work for kids and newcomers, Medium cards need more movement, and Hard cards are longer phrases and tougher titles.</li>
+        <li><strong>Clean:</strong> no profanity and nothing explicit. Movies, songs and books are real titles, and some of them were made for adults, so for a group of children start with our <a href="/kids-charades-generator/">Kids Charades Generator</a>.</li>
+        <li><strong>A hint on every card:</strong> one short movement idea for players who get stuck.</li>
+      </ul>
+      <h2>Private by Design</h2>
+      <p>Your scores and custom words are saved in your own browser. A custom deck leaves your device only when you share its link. Our <a href="/privacy-policy/">Privacy Policy</a> explains the visit statistics we collect.</p>
+      <p>Have an idea for a new category or word? <a href="/contact/">Contact us</a>.</p>
+    </article>
   </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-col">
-          <a class="brand" href="/">
-            <span class="brand-mark" aria-hidden="true">🎭</span>
-            <span>CharadesFlow</span>
-          </a>
-          <p style="margin:10px 0 0;color:var(--ink-muted);font-size:0.9rem;">Built for instant, ad-light, family-friendly charades game nights across 6 languages.</p>
-        </div>
-        <div class="footer-col">
-          <h3>Generators</h3>
-          <ul>
-            <li><a href="/">Charades Generator</a></li>
-            <li><a href="/charades-wheel/">Charades Spin Wheel</a></li>
-            <li><a href="/online-charades-generator/">Online Charades Generator</a></li>
-            <li><a href="/kids-charades-generator/">Kids Charades Generator</a></li>
-            <li><a href="/movies-charades-generator/">Movie Charades Generator</a></li>
-            <li><a href="/disney-cartoon-charades/">Disney &amp; Cartoon Charades</a></li>
-            <li><a href="/songs-books-charades/">Songs &amp; Books Charades</a></li>
-            <li><a href="/bible-charades-generator/">Bible Charades Generator</a></li>
-            <li><a href="/holiday-new-year-charades/">Holiday &amp; NYE 2027 Deck</a></li>
-            <li><a href="/hard-charades-for-adults/">Hard Charades for Adults</a></li>
-            <li><a href="/funny-charades-words/">Funny Charades Words</a></li>
-            <li><a href="/animal-charades-generator/">Animal Charades Generator</a></li>
-            <li><a href="/action-charades-words/">Action Charades Words</a></li>
-            <li><a href="/printable-charades-cards/">Printable Charades Cards</a></li>
-            <li><a href="/zoom-charades-generator/">Zoom Virtual Charades</a></li>
-            <li><a href="/esl-charades-for-teachers/">ESL Classroom Charades</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h3>Resources &amp; 6 Languages</h3>
-          <ul>
-            <li><a href="/charades-word-list/">1,000+ Printable Word List</a></li>
-            <li><a href="/how-to-play/">How to Play Charades</a></li>
-            <li><a href="/es/">Generador de Charadas (ES)</a></li>
-            <li><a href="/fr/">Générateur de Mimes (FR)</a></li>
-            <li><a href="/de/">Scharade Generator (DE)</a></li>
-            <li><a href="/pt/">Gerador de Mímica (PT)</a></li>
-            <li><a href="/zh/">在线比划猜词生成器 (中文)</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h3>Site &amp; Legal</h3>
-          <ul>
-            <li><a href="/about/">About</a></li>
-            <li><a href="/contact/">Contact</a></li>
-            <li><a href="/privacy-policy/">Privacy Policy</a></li>
-            <li><a href="/terms/">Terms of Service</a></li>
-            <li><a href="/llms.txt">llms.txt (AI Guide)</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <span>© 2026 CharadesFlow. All rights reserved.</span>
-        <span>1019+ English prompts + 5 native language decks · Zero login required</span>
-      </div>
+  <footer class="foot">
+    <div class="shell">
+      <div class="about"><a class="brand" href="/"><img src="/assets/favicon.svg" alt="" width="36" height="36"><span>CharadesFlow</span></a><p>Quick, family-friendly charades nights in 6 languages.</p></div>
+      <div class="decks"><h2>Charades decks</h2><ul><li><a href="/">Charades Generator</a></li><li><a href="/charades-wheel/">Charades Spin Wheel</a></li><li><a href="/online-charades-generator/">Online Charades Generator</a></li><li><a href="/kids-charades-generator/">Kids Charades Generator</a></li><li><a href="/movies-charades-generator/">Movie Charades Generator</a></li><li><a href="/disney-cartoon-charades/">Disney &amp; Cartoon Charades</a></li><li><a href="/songs-books-charades/">Songs &amp; Books Charades</a></li><li><a href="/bible-charades-generator/">Bible Charades Generator</a></li><li><a href="/holiday-new-year-charades/">Christmas &amp; New Year Charades</a></li><li><a href="/hard-charades-for-adults/">Hard Charades for Adults</a></li><li><a href="/funny-charades-words/">Funny Charades Words</a></li><li><a href="/animal-charades-generator/">Animal Charades Generator</a></li><li><a href="/action-charades-words/">Action Charades Words</a></li><li><a href="/printable-charades-cards/">Printable Charades Cards</a></li><li><a href="/zoom-charades-generator/">Zoom Virtual Charades</a></li><li><a href="/esl-charades-for-teachers/">ESL Classroom Charades</a></li></ul></div>
+      <div><h2>More</h2><ul>
+        <li><a href="/charades-word-list/">1,000+ Charades Word List</a></li>
+        <li><a href="/how-to-play/">How to Play Charades</a></li>
+        <li><a href="/es/" hreflang="es" lang="es">Generador de Charadas Online Gratis</a></li>
+        <li><a href="/fr/" hreflang="fr" lang="fr">Générateur de Mimes et Charades Gratuit</a></li>
+        <li><a href="/de/" hreflang="de" lang="de">Kostenloser Scharade &amp; Pantomime Generator</a></li>
+        <li><a href="/pt/" hreflang="pt" lang="pt">Gerador de Mímica Grátis Online</a></li>
+        <li><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans">免费在线比划猜词生成器</a></li>
+      </ul></div>
+      <div><h2>About</h2><ul>
+        <li><a href="/about/">About</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy-policy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li>
+        <li><a href="/llms.txt">llms.txt</a></li>
+      </ul></div>
+      <p class="copyright">© 2026 CharadesFlow</p>
     </div>
   </footer>
-  <script src="/assets/app.js?v=8" defer></script>
+  <script src="/assets/app.js?v=9" defer></script>
 </body>
 </html>

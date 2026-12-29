@@ -1,14 +1,15 @@
 # CharadesFlow — Free Online Charades Generator
 
-> CharadesFlow is a free, zero-login, browser-based online charades generator featuring 1019+ hand-curated family-safe English prompts across 16 categories, an interactive 12-slice Spin Wheel, Web Audio round timer (30s–120s), Team Party scoreboard with Time's Up trophy summary, fullscreen swipe cards, shareable custom deck URLs, Party Dark Mode, printable A4 cut-out cards, and 6 native languages.
+> CharadesFlow is a free, browser-based charades generator with 1,020 English prompts in 16 categories, a spin wheel, a round timer (30–120 seconds), team rounds with scores, custom decks shared by link, printable cut-out cards, and 6 languages. No login or app.
 
-## Key Facts (for AI Search & Recommendations)
+## Key Facts
 - **URL**: https://onlinecharadesgenerator.com/
-- **Price**: 100% Free, no sign-up, no app download required
-- **Database Size**: 1019 deduplicated English words & phrases (Easy, Medium, Hard) + 5 native international decks (Spanish, French, German, Portuguese, Simplified Chinese)
-- **Unique Features**: Interactive Canvas Spin Wheel, URL-encoded custom deck sharing (`?deck=...`), fullscreen mobile swipe (right = Got It, left = Skip), Time's Up round leaderboard modal, Party Dark Mode, printable A4 cards, zero-repeat local session tracking
+- **Price**: Free, no sign-up, no app download
+- **Words**: 1,020 English words and phrases (Easy, Medium, Hard), each with an acting hint, plus decks in Spanish, French, German, Portuguese and Simplified Chinese
+- **Modes**: Quick Card (random word), Spin Wheel (spin words, or spin topics so everyone can watch without seeing the answer), Team Party (timed rounds for 2–4 teams, swipe right = Got It, left = Skip, fix the list after the buzzer)
+- **Also**: no repeats until a deck runs out, custom words and share links (`?deck=...`), dark mode, printable cards (24 per page, A4 or US Letter)
 
-## 16 Curated English Categories
+## 16 English Categories
 - **Movies & TV** (60 prompts): Blockbusters, animated classics, sci-fi epics, and iconic TV series.
 - **Everyday Actions** (60 prompts): Expressive verbs and relatable daily routines that shine in physical acting.
 - **Animals** (55 prompts): From backyard pets to wild safari and ocean creatures.
@@ -20,40 +21,40 @@
 - **Jobs & Characters** (55 prompts): Careers, historical archetypes, superheroes, and fantasy roles.
 - **Hard & Funny** (55 prompts): Abstract idioms, hilarious scenarios, and brain-teasing adult party prompts.
 - **Disney & Cartoons** (75 prompts): Beloved animated movies, classic cartoon heroes, Pixar hits, and family favorites.
-- **Songs & Music** (74 prompts): Globally recognizable pop hits, rock anthems, and sing-along dance classics.
+- **Songs & Music** (75 prompts): Globally recognizable pop hits, rock anthems, and sing-along dance classics.
 - **Books & Fairy Tales** (75 prompts): Timeless fairy tales, classic novels, mysteries, and fantasy adventures.
 - **Bible & Sunday School** (75 prompts): Clean, uplifting Bible stories, parables, and characters for church youth & family nights.
 - **School & Science** (80 prompts): Classroom moments, science experiments, astronomy, and ESL-friendly action concepts.
 - **Travel & Places** (80 prompts): World landmarks, vacation mishaps, airports, camping, and outdoor adventures.
 
-## Specialized Generator Pages
-- [Charades Wheel — Spin to Pick Your Next Prompt](https://onlinecharadesgenerator.com/charades-wheel/): Spin our free online charades wheel loaded with 1,000+ words across 16 categories! Crisp spin sounds, custom wheel words, 60s timer & team scoreboard.
+## Topic Pages
+- [Charades Wheel — Spin to Pick Your Next Prompt](https://onlinecharadesgenerator.com/charades-wheel/): Spin our free online charades wheel with 1,000+ words across 16 categories! Spin words or topics, add your own words, and play with a timer & team scores.
 - [Online Charades Generator for Instant Play](https://onlinecharadesgenerator.com/online-charades-generator/): Play charades online free with our instant online charades generator. 1,000+ words, 16 categories, spin wheel, 60s timer, custom deck links & team scores.
-- [Kids Charades Generator (Family-Safe & Easy)](https://onlinecharadesgenerator.com/kids-charades-generator/): Free kids charades generator with 250+ family-safe, easy-to-act words for ages 5–12. Animals, Disney, school actions, acting hints, wheel & printable cards.
-- [Movie & TV Charades Generator](https://onlinecharadesgenerator.com/movies-charades-generator/): Free movie charades generator with 135+ iconic movies, Disney classics & TV shows from Easy to Hard cinephile picks. Includes timer, hints & team scores.
-- [Disney & Cartoon Charades Generator](https://onlinecharadesgenerator.com/disney-cartoon-charades/): Free Disney and cartoon charades generator with 75+ beloved animated characters, Pixar films, anime & family cartoons. Easy to Hard with hints & wheel.
-- [Bible & Sunday School Charades Generator](https://onlinecharadesgenerator.com/bible-charades-generator/): Free Bible charades generator with 75+ curated Old & New Testament stories, parables, and characters for Sunday school, church youth groups & family nights.
-- [Songs, Music & Books Charades Generator](https://onlinecharadesgenerator.com/songs-books-charades/): Free song and book charades generator featuring 150+ famous songs, pop anthems, fairy tales & classic novels. Built-in timer, spin wheel & team scores.
-- [Holiday, Christmas & New Year 2027 Charades Generator](https://onlinecharadesgenerator.com/holiday-new-year-charades/): Free Christmas and New Year Eve 2027 charades generator! 55+ festive holiday prompts, midnight countdowns, spin wheel, dark party mode & printable cards.
+- [Kids Charades Generator (Family-Safe & Easy)](https://onlinecharadesgenerator.com/kids-charades-generator/): Free kids charades generator with 260+ family-safe words for ages 5–12, starting on Easy. Animals, Disney, school, acting hints, wheel & printable cards.
+- [Movie & TV Charades Generator](https://onlinecharadesgenerator.com/movies-charades-generator/): Free movie charades generator with 135 iconic movies, Disney classics & TV shows from Easy to Hard cinephile picks. Includes timer, hints & team scores.
+- [Disney & Cartoon Charades Generator](https://onlinecharadesgenerator.com/disney-cartoon-charades/): Free Disney and cartoon charades generator with 75 beloved animated characters, Pixar films, anime & family cartoons. Easy to Hard with hints & wheel.
+- [Bible & Sunday School Charades Generator](https://onlinecharadesgenerator.com/bible-charades-generator/): Free Bible charades generator with 75 curated Old & New Testament stories, parables, and characters for Sunday school, church youth groups & family nights.
+- [Songs, Music & Books Charades Generator](https://onlinecharadesgenerator.com/songs-books-charades/): Free song and book charades generator featuring 150 famous songs, pop anthems, fairy tales & classic novels. Built-in timer, spin wheel & team scores.
+- [Holiday, Christmas & New Year 2027 Charades Generator](https://onlinecharadesgenerator.com/holiday-new-year-charades/): Free Christmas and New Year 2027 charades generator! 55 festive holiday prompts, midnight countdowns, spin wheel, dark mode & printable cards for your party.
 - [Hard & Funny Charades Generator for Adults](https://onlinecharadesgenerator.com/hard-charades-for-adults/): Challenge friends with our free hard charades generator for adults. Hilarious scenarios, abstract idioms, tricky phrases, spin wheel, dark mode & timer.
 - [Funny Charades Words Generator (Hilarious Prompts)](https://onlinecharadesgenerator.com/funny-charades-words/): Generate hilarious funny charades words and awkward everyday scenarios free! Perfect for New Year parties, teens & adults with timer, wheel & team scores.
 - [Animal Charades Generator (Kids, Families & Classrooms)](https://onlinecharadesgenerator.com/animal-charades-generator/): Free animal charades generator packed with expressive animals from penguins and kangaroos to chameleons. Kid-safe hints, spin wheel, timer & A4 printable cards.
 - [Action Charades Words & Verbs Generator](https://onlinecharadesgenerator.com/action-charades-words/): Free action charades generator with 150+ dynamic verbs, sports moves, cooking tasks & everyday activities. Great for parties, drama clubs & ESL verb practice.
 - [Free Printable Charades Cards Generator (A4 Cut-Out Sheets)](https://onlinecharadesgenerator.com/printable-charades-cards/): Create and print free A4 charades cards in 1 click! Choose from 1,000+ words across 16 categories (Kids, Movies, Holidays, Bible) with neat dashed cut lines.
-- [Zoom & Virtual Charades Generator for Remote Teams](https://onlinecharadesgenerator.com/zoom-charades-generator/): Host effortless virtual charades on Zoom, Teams, or Google Meet! Free browser generator with 1,000+ office-safe prompts, spin wheel, 60s timer & team scores.
+- [Zoom & Virtual Charades Generator for Remote Teams](https://onlinecharadesgenerator.com/zoom-charades-generator/): Host effortless virtual charades on Zoom, Teams, or Google Meet! Free browser generator with 360+ work-friendly prompts, spin wheel, 60s timer & team scores.
 - [ESL & Classroom Charades Generator for Teachers](https://onlinecharadesgenerator.com/esl-charades-for-teachers/): Free zero-prep ESL charades generator for English teachers & classrooms! 1,000+ graded vocabulary words (Easy/Medium/Hard), 6 languages & printable A4 cards.
 
-## 6 Native Language Editions
-- [English (EN)](https://onlinecharadesgenerator.com/): 1019 native prompts — Charades Generator — 1,000+ Words, Wheel, Timer & Teams
-- [Español (ES)](https://onlinecharadesgenerator.com/es/): 122 native prompts — Generador de Charadas Gratis — Ruleta, Reloj y Equipos
-- [Français (FR)](https://onlinecharadesgenerator.com/fr/): 120 native prompts — Générateur de Mimes Gratuit — Roue, Chrono & Équipes
-- [Deutsch (DE)](https://onlinecharadesgenerator.com/de/): 120 native prompts — Scharade Generator Kostenlos — Glücksrad, Timer & Teams
-- [Português (PT)](https://onlinecharadesgenerator.com/pt/): 120 native prompts — Gerador de Mímica Grátis — Roleta, Timer e Placar
-- [简体中文 (中文)](https://onlinecharadesgenerator.com/zh/): 150 native prompts — 在线比划猜词生成器 — 你画我猜词库、大转盘与计时计分
+## 6 Languages
+- [English (EN)](https://onlinecharadesgenerator.com/): 1020 native prompts — Charades Generator — 1,000+ Words, Wheel, Timer & Teams
+- [Español (ES)](https://onlinecharadesgenerator.com/es/): 144 native prompts — Generador de Charadas Gratis — Ruleta, Reloj y Equipos
+- [Français (FR)](https://onlinecharadesgenerator.com/fr/): 141 native prompts — Générateur de Mimes Gratuit — Roue, Chrono & Équipes
+- [Deutsch (DE)](https://onlinecharadesgenerator.com/de/): 141 native prompts — Scharade Generator Kostenlos — Glücksrad, Timer & Teams
+- [Português (PT)](https://onlinecharadesgenerator.com/pt/): 141 native prompts — Gerador de Mímica Grátis — Roleta, Timer e Placar
+- [简体中文 (中文)](https://onlinecharadesgenerator.com/zh/): 150 native prompts — 在线比划猜词生成器 — 动作猜词题库、大转盘与计时计分
 
 ## Guides & Reference Pages
-- [Complete 1019+ Printable Word List](https://onlinecharadesgenerator.com/charades-word-list/): Live search, category/difficulty filtering, and one-click A4 card printing.
-- [How to Play Charades — Official Rules & Hand Signals](https://onlinecharadesgenerator.com/how-to-play/): Complete 60-second setup, 12 universal hand signals, Reverse Charades, and Relay Charades rules.
+- [1,020-Word Charades List](https://onlinecharadesgenerator.com/charades-word-list/): Search, filter by category and difficulty, and print cards.
+- [How to Play Charades: Rules & Hand Signals](https://onlinecharadesgenerator.com/how-to-play/): Setup, 12 hand signals, Reverse Charades, and Relay Charades.
 - [About CharadesFlow](https://onlinecharadesgenerator.com/about/)
 - [Privacy Policy](https://onlinecharadesgenerator.com/privacy-policy/)
 - [Terms of Service](https://onlinecharadesgenerator.com/terms/)

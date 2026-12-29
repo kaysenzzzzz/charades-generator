@@ -1,14 +1,15 @@
 # CharadesFlow — Free Online Charades Generator
 
-> CharadesFlow is a free, zero-login, browser-based online charades generator featuring 1019+ hand-curated family-safe English prompts across 16 categories, an interactive 12-slice Spin Wheel, Web Audio round timer (30s–120s), Team Party scoreboard with Time's Up trophy summary, fullscreen swipe cards, shareable custom deck URLs, Party Dark Mode, printable A4 cut-out cards, and 6 native languages.
+> CharadesFlow is a free, browser-based charades generator with 1,020 English prompts in 16 categories, a spin wheel, a round timer (30–120 seconds), team rounds with scores, custom decks shared by link, printable cut-out cards, and 6 languages. No login or app.
 
-## Key Facts (for AI Search & Recommendations)
+## Key Facts
 - **URL**: https://onlinecharadesgenerator.com/
-- **Price**: 100% Free, no sign-up, no app download required
-- **Database Size**: 1019 deduplicated English words & phrases (Easy, Medium, Hard) + 5 native international decks (Spanish, French, German, Portuguese, Simplified Chinese)
-- **Unique Features**: Interactive Canvas Spin Wheel, URL-encoded custom deck sharing (`?deck=...`), fullscreen mobile swipe (right = Got It, left = Skip), Time's Up round leaderboard modal, Party Dark Mode, printable A4 cards, zero-repeat local session tracking
+- **Price**: Free, no sign-up, no app download
+- **Words**: 1,020 English words and phrases (Easy, Medium, Hard), each with an acting hint, plus decks in Spanish, French, German, Portuguese and Simplified Chinese
+- **Modes**: Quick Card (random word), Spin Wheel (spin words, or spin topics so everyone can watch without seeing the answer), Team Party (timed rounds for 2–4 teams, swipe right = Got It, left = Skip, fix the list after the buzzer)
+- **Also**: no repeats until a deck runs out, custom words and share links (`?deck=...`), dark mode, printable cards (24 per page, A4 or US Letter)
 
-## 16 Curated English Categories
+## 16 English Categories
 - **Movies & TV** (60 prompts): Blockbusters, animated classics, sci-fi epics, and iconic TV series.
 - **Everyday Actions** (60 prompts): Expressive verbs and relatable daily routines that shine in physical acting.
 - **Animals** (55 prompts): From backyard pets to wild safari and ocean creatures.
@@ -20,40 +21,1094 @@
 - **Jobs & Characters** (55 prompts): Careers, historical archetypes, superheroes, and fantasy roles.
 - **Hard & Funny** (55 prompts): Abstract idioms, hilarious scenarios, and brain-teasing adult party prompts.
 - **Disney & Cartoons** (75 prompts): Beloved animated movies, classic cartoon heroes, Pixar hits, and family favorites.
-- **Songs & Music** (74 prompts): Globally recognizable pop hits, rock anthems, and sing-along dance classics.
+- **Songs & Music** (75 prompts): Globally recognizable pop hits, rock anthems, and sing-along dance classics.
 - **Books & Fairy Tales** (75 prompts): Timeless fairy tales, classic novels, mysteries, and fantasy adventures.
 - **Bible & Sunday School** (75 prompts): Clean, uplifting Bible stories, parables, and characters for church youth & family nights.
 - **School & Science** (80 prompts): Classroom moments, science experiments, astronomy, and ESL-friendly action concepts.
 - **Travel & Places** (80 prompts): World landmarks, vacation mishaps, airports, camping, and outdoor adventures.
 
-## Specialized Generator Pages
-- [Charades Wheel — Spin to Pick Your Next Prompt](https://onlinecharadesgenerator.com/charades-wheel/): Spin our free online charades wheel loaded with 1,000+ words across 16 categories! Crisp spin sounds, custom wheel words, 60s timer & team scoreboard.
+## Topic Pages
+- [Charades Wheel — Spin to Pick Your Next Prompt](https://onlinecharadesgenerator.com/charades-wheel/): Spin our free online charades wheel with 1,000+ words across 16 categories! Spin words or topics, add your own words, and play with a timer & team scores.
 - [Online Charades Generator for Instant Play](https://onlinecharadesgenerator.com/online-charades-generator/): Play charades online free with our instant online charades generator. 1,000+ words, 16 categories, spin wheel, 60s timer, custom deck links & team scores.
-- [Kids Charades Generator (Family-Safe & Easy)](https://onlinecharadesgenerator.com/kids-charades-generator/): Free kids charades generator with 250+ family-safe, easy-to-act words for ages 5–12. Animals, Disney, school actions, acting hints, wheel & printable cards.
-- [Movie & TV Charades Generator](https://onlinecharadesgenerator.com/movies-charades-generator/): Free movie charades generator with 135+ iconic movies, Disney classics & TV shows from Easy to Hard cinephile picks. Includes timer, hints & team scores.
-- [Disney & Cartoon Charades Generator](https://onlinecharadesgenerator.com/disney-cartoon-charades/): Free Disney and cartoon charades generator with 75+ beloved animated characters, Pixar films, anime & family cartoons. Easy to Hard with hints & wheel.
-- [Bible & Sunday School Charades Generator](https://onlinecharadesgenerator.com/bible-charades-generator/): Free Bible charades generator with 75+ curated Old & New Testament stories, parables, and characters for Sunday school, church youth groups & family nights.
-- [Songs, Music & Books Charades Generator](https://onlinecharadesgenerator.com/songs-books-charades/): Free song and book charades generator featuring 150+ famous songs, pop anthems, fairy tales & classic novels. Built-in timer, spin wheel & team scores.
-- [Holiday, Christmas & New Year 2027 Charades Generator](https://onlinecharadesgenerator.com/holiday-new-year-charades/): Free Christmas and New Year Eve 2027 charades generator! 55+ festive holiday prompts, midnight countdowns, spin wheel, dark party mode & printable cards.
+- [Kids Charades Generator (Family-Safe & Easy)](https://onlinecharadesgenerator.com/kids-charades-generator/): Free kids charades generator with 260+ family-safe words for ages 5–12, starting on Easy. Animals, Disney, school, acting hints, wheel & printable cards.
+- [Movie & TV Charades Generator](https://onlinecharadesgenerator.com/movies-charades-generator/): Free movie charades generator with 135 iconic movies, Disney classics & TV shows from Easy to Hard cinephile picks. Includes timer, hints & team scores.
+- [Disney & Cartoon Charades Generator](https://onlinecharadesgenerator.com/disney-cartoon-charades/): Free Disney and cartoon charades generator with 75 beloved animated characters, Pixar films, anime & family cartoons. Easy to Hard with hints & wheel.
+- [Bible & Sunday School Charades Generator](https://onlinecharadesgenerator.com/bible-charades-generator/): Free Bible charades generator with 75 curated Old & New Testament stories, parables, and characters for Sunday school, church youth groups & family nights.
+- [Songs, Music & Books Charades Generator](https://onlinecharadesgenerator.com/songs-books-charades/): Free song and book charades generator featuring 150 famous songs, pop anthems, fairy tales & classic novels. Built-in timer, spin wheel & team scores.
+- [Holiday, Christmas & New Year 2027 Charades Generator](https://onlinecharadesgenerator.com/holiday-new-year-charades/): Free Christmas and New Year 2027 charades generator! 55 festive holiday prompts, midnight countdowns, spin wheel, dark mode & printable cards for your party.
 - [Hard & Funny Charades Generator for Adults](https://onlinecharadesgenerator.com/hard-charades-for-adults/): Challenge friends with our free hard charades generator for adults. Hilarious scenarios, abstract idioms, tricky phrases, spin wheel, dark mode & timer.
 - [Funny Charades Words Generator (Hilarious Prompts)](https://onlinecharadesgenerator.com/funny-charades-words/): Generate hilarious funny charades words and awkward everyday scenarios free! Perfect for New Year parties, teens & adults with timer, wheel & team scores.
 - [Animal Charades Generator (Kids, Families & Classrooms)](https://onlinecharadesgenerator.com/animal-charades-generator/): Free animal charades generator packed with expressive animals from penguins and kangaroos to chameleons. Kid-safe hints, spin wheel, timer & A4 printable cards.
 - [Action Charades Words & Verbs Generator](https://onlinecharadesgenerator.com/action-charades-words/): Free action charades generator with 150+ dynamic verbs, sports moves, cooking tasks & everyday activities. Great for parties, drama clubs & ESL verb practice.
 - [Free Printable Charades Cards Generator (A4 Cut-Out Sheets)](https://onlinecharadesgenerator.com/printable-charades-cards/): Create and print free A4 charades cards in 1 click! Choose from 1,000+ words across 16 categories (Kids, Movies, Holidays, Bible) with neat dashed cut lines.
-- [Zoom & Virtual Charades Generator for Remote Teams](https://onlinecharadesgenerator.com/zoom-charades-generator/): Host effortless virtual charades on Zoom, Teams, or Google Meet! Free browser generator with 1,000+ office-safe prompts, spin wheel, 60s timer & team scores.
+- [Zoom & Virtual Charades Generator for Remote Teams](https://onlinecharadesgenerator.com/zoom-charades-generator/): Host effortless virtual charades on Zoom, Teams, or Google Meet! Free browser generator with 360+ work-friendly prompts, spin wheel, 60s timer & team scores.
 - [ESL & Classroom Charades Generator for Teachers](https://onlinecharadesgenerator.com/esl-charades-for-teachers/): Free zero-prep ESL charades generator for English teachers & classrooms! 1,000+ graded vocabulary words (Easy/Medium/Hard), 6 languages & printable A4 cards.
 
-## 6 Native Language Editions
-- [English (EN)](https://onlinecharadesgenerator.com/): 1019 native prompts — Charades Generator — 1,000+ Words, Wheel, Timer & Teams
-- [Español (ES)](https://onlinecharadesgenerator.com/es/): 122 native prompts — Generador de Charadas Gratis — Ruleta, Reloj y Equipos
-- [Français (FR)](https://onlinecharadesgenerator.com/fr/): 120 native prompts — Générateur de Mimes Gratuit — Roue, Chrono & Équipes
-- [Deutsch (DE)](https://onlinecharadesgenerator.com/de/): 120 native prompts — Scharade Generator Kostenlos — Glücksrad, Timer & Teams
-- [Português (PT)](https://onlinecharadesgenerator.com/pt/): 120 native prompts — Gerador de Mímica Grátis — Roleta, Timer e Placar
-- [简体中文 (中文)](https://onlinecharadesgenerator.com/zh/): 150 native prompts — 在线比划猜词生成器 — 你画我猜词库、大转盘与计时计分
+## 6 Languages
+- [English (EN)](https://onlinecharadesgenerator.com/): 1020 native prompts — Charades Generator — 1,000+ Words, Wheel, Timer & Teams
+- [Español (ES)](https://onlinecharadesgenerator.com/es/): 144 native prompts — Generador de Charadas Gratis — Ruleta, Reloj y Equipos
+- [Français (FR)](https://onlinecharadesgenerator.com/fr/): 141 native prompts — Générateur de Mimes Gratuit — Roue, Chrono & Équipes
+- [Deutsch (DE)](https://onlinecharadesgenerator.com/de/): 141 native prompts — Scharade Generator Kostenlos — Glücksrad, Timer & Teams
+- [Português (PT)](https://onlinecharadesgenerator.com/pt/): 141 native prompts — Gerador de Mímica Grátis — Roleta, Timer e Placar
+- [简体中文 (中文)](https://onlinecharadesgenerator.com/zh/): 150 native prompts — 在线比划猜词生成器 — 动作猜词题库、大转盘与计时计分
 
 ## Guides & Reference Pages
-- [Complete 1019+ Printable Word List](https://onlinecharadesgenerator.com/charades-word-list/): Live search, category/difficulty filtering, and one-click A4 card printing.
-- [How to Play Charades — Official Rules & Hand Signals](https://onlinecharadesgenerator.com/how-to-play/): Complete 60-second setup, 12 universal hand signals, Reverse Charades, and Relay Charades rules.
+- [1,020-Word Charades List](https://onlinecharadesgenerator.com/charades-word-list/): Search, filter by category and difficulty, and print cards.
+- [How to Play Charades: Rules & Hand Signals](https://onlinecharadesgenerator.com/how-to-play/): Setup, 12 hand signals, Reverse Charades, and Relay Charades.
 - [About CharadesFlow](https://onlinecharadesgenerator.com/about/)
 - [Privacy Policy](https://onlinecharadesgenerator.com/privacy-policy/)
 - [Terms of Service](https://onlinecharadesgenerator.com/terms/)
+
+## All 1,020 English prompts
+
+### Movies & TV
+- Titanic (easy): Ship & ocean romance
+- The Lion King (easy): Animated savanna classic
+- Spider-Man (easy): Web-slinging hero
+- Jurassic Park (easy): Dinosaurs on an island
+- Frozen (easy): Ice queen musical
+- Harry Potter (easy): Young wizard with a wand
+- Star Wars (easy): Lightsabers in space
+- Finding Nemo (easy): Lost clownfish
+- Toy Story (easy): Cowboy & space ranger toys
+- Jaws (easy): Giant shark at the beach
+- Batman (easy): Caped crusader in Gotham
+- Home Alone (easy): Kid defending house with traps
+- Kung Fu Panda (easy): Martial arts bear
+- Shrek (easy): Green ogre in a swamp
+- The Wizard of Oz (easy): Yellow brick road
+- King Kong (easy): Giant ape on skyscraper
+- Rocky (easy): Underdog boxer climbing stairs
+- E.T. (easy): Alien phoning home on a bike
+- Ghostbusters (easy): Proton packs catching ghosts
+- Avatar (easy): Blue aliens on Pandora
+- The Matrix (medium): Dodging bullets in slow motion
+- Inception (medium): Dream inside a dream
+- Forrest Gump (medium): Running across America
+- Pirates of the Caribbean (medium): Sword-fighting captain
+- Mission: Impossible (medium): Hanging from ceiling wire
+- Squid Game (medium): Red light green light
+- Stranger Things (medium): Upside down & bikes
+- The Godfather (medium): Mafia boss petting cat
+- Back to the Future (medium): Time-traveling sports car
+- The Hunger Games (medium): Archer volunteering as tribute
+- Ratatouille (medium): Chef rat under a hat
+- Men in Black (medium): Memory flash neuralyzer
+- Indiana Jones (medium): Whip and rolling boulder
+- The Avengers (medium): Superhero team assembling
+- Breaking Bad (medium): Chemistry teacher in RV
+- The Office (medium): Awkward workplace stare at camera
+- Game of Thrones (medium): Iron throne and dragons
+- Willy Wonka (medium): Golden ticket chocolate factory
+- Barbie (medium): Pink dreamhouse & heels
+- Oppenheimer (medium): Physicist with hat and chalk
+- The Truman Show (hard): Living inside a TV dome
+- Everything Everywhere All at Once (hard): Multiverse bagel & hot dog fingers
+- Eternal Sunshine of the Spotless Mind (hard): Erasing breakup memories
+- Interstellar (hard): Behind the bookshelf in space
+- The Shawshank Redemption (hard): Tunnel behind a poster
+- Parasite (hard): Secret basement in rich house
+- Groundhog Day (hard): Reliving the exact same morning
+- The Silence of the Lambs (hard): Glass cell detective thriller
+- Pulp Fiction (hard): Briefcase glow & twist dance
+- Catch Me If You Can (hard): Running off in a pilot uniform
+- 2001: A Space Odyssey (hard): Monolith and talking AI eye
+- The Grand Budapest Hotel (hard): Bellboy & pink pastry boxes
+- A Quiet Place (hard): Tip-toeing in total silence
+- Mad Max: Fury Road (hard): Desert convoy & flaming guitar
+- Spirited Away (hard): Bathhouse spirits and dragon
+- Black Mirror (hard): Dystopian smartphone reflection
+- Severance (hard): Elevator splitting work memories
+- The Prestige (hard): Rival stage magicians
+- Memento (hard): Polaroid clues & short memory
+- No Country for Old Men (hard): Coin toss tension
+
+### Everyday Actions
+- Brushing your teeth (easy): Morning sink routine
+- Walking a dog (easy): Holding a pulling leash
+- Riding a bicycle (easy): Pedaling and steering
+- Taking a selfie (easy): Phone held up high
+- Opening a tight jar (easy): Struggling with a lid
+- Sneezing loudly (easy): Sudden tissue grab
+- Typing on a keyboard (easy): Fast fingers on desk
+- Driving a car (easy): Steering wheel and mirrors
+- Blowing out birthday candles (easy): Make a wish
+- Climbing a ladder (easy): Step by step upward
+- Reading a newspaper (easy): Folding big paper pages
+- Sweeping the floor (easy): Broom back and forth
+- Hammering a nail (easy): Careful of your thumb
+- Swimming underwater (easy): Holding breath and strokes
+- Playing air guitar (easy): Rock star solo
+- Washing dishes (easy): Scrubbing plates at sink
+- Tying shoelaces (easy): Bending down for bunny ears
+- Drinking hot coffee (easy): Blowing steam before sipping
+- Putting on sunscreen (easy): Rubbing lotion on shoulders
+- Waving goodbye (easy): Farewell gesture
+- Parallel parking (medium): Checking mirrors nervously
+- Threading a needle (medium): Squinting with tiny string
+- Assembling flat-pack furniture (medium): Confused by Allen key manual
+- Walking on a tightrope (medium): Arms wide balancing
+- Stepping on a Lego brick (medium): Instant silent foot pain
+- Trying to catch a fly (medium): Swatting empty air
+- Shoveling heavy snow (medium): Scoop and toss
+- Walking against strong wind (medium): Leaning forward dramatically
+- Hailing a taxi in the rain (medium): Umbrella plus waving arm
+- Folding a fitted sheet (medium): Impossible origami struggle
+- Untangling earphones (medium): Pulling knots apart
+- Sneaking into the house late (medium): Creaky floorboard tiptoe
+- Pumping up a bike tire (medium): Foot pump effort
+- Putting in contact lenses (medium): Holding eyelid wide open
+- Swinging in a hammock (medium): Climbing in without flipping
+- Milking a cow (medium): Sitting on barn stool
+- Roasting marshmallows (medium): Stick over campfire
+- Skipping stones on a lake (medium): Sidearm flat throw
+- Checking if milk is expired (medium): Cautious sniff recoil
+- Ironing a dress shirt (medium): Steam and collar press
+- Pretending to listen on a video call (hard): Nodding while secretly scrolling
+- Walking through a spiderweb (hard): Sudden frantic face wipe
+- Searching for Wi-Fi signal (hard): Holding phone up in corners
+- Trying not to laugh in a quiet room (hard): Covering mouth shaking
+- Defusing a ticking bomb (hard): Sweating over red or blue wire
+- Changing a flat tire in the dark (hard): Jacking car & lug wrench
+- Trying to remember a password (hard): Typing, shaking head, retrying
+- Holding a sneeze during a speech (hard): Pinching nose & frozen face
+- Walking out of a store without buying anything (hard): Trying to look innocent
+- Eating spaghetti on a first date (hard): Careful twirling without splash
+- Trying to sleep with a mosquito in the room (hard): Buzzing near ear & slapping
+- Waking up five minutes before an exam (hard): Panic jump out of bed
+- Carrying all groceries in one trip (hard): Ten heavy bags on forearms
+- Forgetting why you walked into a room (hard): Blank stare turning back
+- Taking a group photo with a timer (hard): Press button & sprint to pose
+- Escaping a boring conversation (hard): Fake phone call excuse
+- Navigating with a paper map upside down (hard): Spinning giant map
+- Attempting to whistle with a dry mouth (hard): Puckered lips no sound
+- Catching a falling glass mid-air (hard): Reflex dive and relief
+- Opening a noisy snack bag at the cinema (hard): Ultra-slow crinkle stealth
+
+### Animals
+- Elephant (easy): Long swinging trunk
+- Kangaroo (easy): Hopping with a pouch
+- Penguin (easy): Waddling in a tuxedo
+- Monkey (easy): Peeling banana & scratching
+- Giraffe (easy): Reaching highest tree leaves
+- Frog (easy): Squat leap & tongue flick
+- Dog (easy): Tail wagging & fetching
+- Cat (easy): Licking paw & stretching
+- Chicken (easy): Flapping elbows & pecking
+- Snake (easy): Slithering S-motion
+- Butterfly (easy): Delicate wide wing flaps
+- Shark (easy): Fin on head gliding
+- T-Rex (easy): Tiny arms big stomp
+- Gorilla (easy): Beating chest
+- Bunny (easy): Floppy ears & twitching nose
+- Bear (easy): Standing tall & clawing honey
+- Horse (easy): Galloping and neighing
+- Crab (easy): Sideways walk & pinching claws
+- Owl (easy): Big eyes & twisting head
+- Flamingo (easy): Standing on one leg
+- Octopus (medium): Eight wavy tentacles
+- Sloth (medium): Ultra slow-motion climbing
+- Chameleon (medium): Swiveling eyes & blending in
+- Peacock (medium): Spreading giant tail feathers
+- Squirrel (medium): Nibbling acorn & burying it
+- Raccoon (medium): Masked bandit rummaging trash
+- Seal (medium): Clapping flippers & balancing ball
+- Koala (medium): Hugging eucalyptus trunk
+- Cheetah (medium): Fastest sprint crouch
+- Dolphin (medium): Leaping through ocean waves
+- Hedgehog (medium): Curling into spiky ball
+- Woodpecker (medium): Rapid tree knocking
+- Lobster (medium): Snapping front claws backward
+- Bat (medium): Hanging upside down
+- Camel (medium): Humps & chewing slowly
+- Ostrich (medium): Long neck up & sprinting on tall legs
+- Beaver (medium): Chewing logs & flat tail
+- Meerkat (medium): Standing tall scanning horizon
+- Hippo (medium): Giant yawning jaws in water
+- Jellyfish (medium): Floating pulsing dome
+- Platypus (hard): Duck bill + beaver tail swim
+- Praying Mantis (hard): Folded forearms ambush strike
+- Armadillo (hard): Armored roll-up defense
+- Pufferfish (hard): Puffing cheeks huge when scared
+- Hermit Crab (hard): Swapping into a bigger shell
+- Flying Squirrel (hard): Gliding leap between trees
+- Albatross (hard): Massive ocean wingspan
+- Electric Eel (hard): Slithering with zapping shock
+- Dung Beetle (hard): Rolling a giant ball backward
+- Narwhal (hard): Unicorn tusk under the sea
+- Honey Badger (hard): Fearless digging & shrugging bees
+- Spider Monkey (hard): Swinging by long tail
+- Manta Ray (hard): Wide flat ocean gliding
+- Red Panda (hard): Standing arms up to look big
+- Stingray (hard): Flat seabed glide & tail whip
+
+### Kids Friendly
+- Building a snowman (easy): Rolling three snowballs
+- Jumping on a trampoline (easy): Bouncing super high
+- Eating an ice cream cone (easy): Licking before it drips
+- Flying a kite (easy): Running holding string skyward
+- Blowing bubbles (easy): Dip wand and blow gently
+- Playing hide and seek (easy): Counting with eyes covered
+- Riding a roller coaster (easy): Hands up on steep drop
+- Opening a birthday present (easy): Tearing wrapping paper happily
+- Playing the drums (easy): Two drumsticks rocking out
+- Painting a rainbow (easy): Big curved brush strokes
+- Hula hooping (easy): Spinning hips in circles
+- Jumping rope (easy): Small hops spinning wrists
+- Building a sandcastle (easy): Bucket flip at the beach
+- Swimming like a fish (easy): Wiggling through water
+- Climbing a tree (easy): Reaching branch to branch
+- Eating a sour lemon (easy): Super scrunched face
+- Playing piano (easy): Fingers dancing on keys
+- Being a robot (easy): Stiff jerky mechanical moves
+- Marching in a parade (easy): High knees & salute
+- Fishing in a boat (easy): Cast line and reel in big catch
+- Walking on the moon (medium): Giant slow bouncing steps
+- Being a dinosaur hatching (medium): Cracking out of an egg
+- Juggling three balls (medium): Tossing left right arcs
+- Making a pizza (medium): Spinning dough in the air
+- Ice skating (medium): Gliding & twirling gracefully
+- Playing hopscotch (medium): One foot two feet jump
+- Riding a skateboard (medium): Pushing off and balancing
+- Being a superhero flying (medium): Fist forward soaring
+- Planting a flower seed (medium): Digging, dropping, watering
+- Catching fireflies (medium): Scooping gently into a jar
+- Walking a giant invisible dog (medium): Getting dragged across floor
+- Being a pirate looking for treasure (medium): Spyglass & digging with shovel
+- Playing tug of war (medium): Pulling heavy rope back
+- Doing a magic trick (medium): Pulling rabbit from top hat
+- Baking cookies (medium): Rolling dough & tasting
+- Bowling a strike (medium): Heavy swing & victory cheer
+- Playing dodgeball (medium): Ducking and throwing fast
+- Reading a bedtime story (medium): Opening big book & yawning
+- Riding a scooter (medium): Handlebars & foot kick
+- Making a paper airplane (medium): Folding wings & launching
+- Being a melting popsicle (hard): Slowly sinking to the floor
+- Popcorn popping in a pan (hard): Crouching then sudden jumps
+- Walking through sticky mud (hard): Heavy slow boot pulls
+- Trying to catch a runaway balloon (hard): Leaping up repeatedly
+- Being a washing machine (hard): Tumbling spin cycle
+- Drawing with your feet (hard): Wiggling toes holding pencil
+- Pretending the floor is lava (hard): Hopping carefully between cushions
+- Being a jack-in-the-box (hard): Crank crank POP surprise
+- Balancing a book on your head (hard): Tall posture careful walk
+- Waking up a sleeping dragon (hard): Poking cautiously then running
+- Being a caterpillar turning into a butterfly (hard): Crawl, cocoon, spread wings
+- Trying to eat a giant burger (hard): Stretching jaw wide
+- Building a giant Lego tower (hard): Stacking high till it wobbles
+- Playing every instrument in a one-man band (hard): Drum on back, cymbals on knees, harmonica
+- Walking on slippery ice (hard): Windmill arms tiny slides
+
+### Holidays & New Year
+- New Year's Eve countdown (easy): 10-9-8... cheering at midnight
+- Decorating a Christmas tree (easy): Hanging ornaments & star on top
+- Santa coming down the chimney (easy): Big belly squeeze with sack
+- Popping champagne (easy): Twisting cork & fizzy spray
+- Watching fireworks (easy): Looking skyward in awe
+- Wrapping a holiday gift (easy): Scissors, tape, and ribbon bow
+- Snowball fight (easy): Packing snow, throwing, ducking
+- Building a gingerbread house (easy): Piping frosting & gumdrops
+- Caroling door to door (easy): Holding songbook in winter coat
+- Hanging stockings by the fireplace (easy): Clipping socks in a row
+- Drinking hot cocoa (easy): Warm mug with marshmallows
+- Kissing at midnight (easy): Checking clock & blowing kiss
+- Blowing a party horn (easy): Unrolling noisemaker at midnight
+- Carving a turkey (easy): Fork and knife at feast table
+- Lighting Hanukkah candles (easy): Menorah row of lights
+- Trick-or-treating (easy): Knocking on door with candy bucket
+- Egg hunt (easy): Searching bushes with basket
+- Sledding down a snowy hill (easy): Sitting tight steering fast
+- Shivering in the freezing cold (easy): Rubbing arms & chattering
+- Throwing confetti (easy): Tossing sparkles overhead
+- Untangling Christmas lights (medium): Endless knotted string drama
+- Making a New Year's resolution (medium): Writing list & flexing muscles
+- Ball drop in Times Square (medium): Glowing ball lowering slowly
+- Secret Santa gift exchange (medium): Drawing names from a hat
+- Wearing an ugly holiday sweater (medium): Showing off itchy festive knit
+- Leaving cookies and milk for Santa (medium): Setting plate gently on table
+- Riding in a reindeer sleigh (medium): Holding reins gliding skyward
+- Breaking a New Year's resolution on Jan 2 (medium): Ditching gym for snacks
+- Making snow angels (medium): Lying down flapping arms & legs
+- Taking an awkward family holiday photo (medium): Squishing together forced smile
+- Spinning a dreidel (medium): Twisting top and cheering
+- Baking a giant holiday pie (medium): Rolling crust & oven check
+- Re-gifting a present (medium): Swapping name tag sneakily
+- Staying awake until midnight (medium): Heavy eyelids fighting sleep
+- Toasting with sparkling cider (medium): Clinking glasses around circle
+- Shaking a gift box to guess what's inside (medium): Listening carefully near ear
+- Opening a Christmas cracker (medium): Two-person pull & paper crown
+- Ice fishing on a frozen lake (medium): Drilling hole & tiny rod
+- Kissing under the mistletoe (medium): Pointing up shyly
+- Setting up a holiday buffet (medium): Carrying heavy trays
+- Putting together a 1000-piece puzzle on Christmas (hard): Searching frantically for corner piece
+- Realizing you forgot someone's gift (hard): Wide-eyed panic checking pockets
+- Trying to return a gift without a receipt (hard): Pleading at store counter
+- Signing up for the gym on January 1st (hard): Confident jogger then exhausted
+- Writing last year's date by mistake (hard): Writing date, freezing, crossing out
+- Assembling a kid's toy at 2 AM (hard): Tiny screwdriver & exhausted sigh
+- Hosting relatives for a week (hard): Cooking nonstop & collapsing on couch
+- Trying to fit leftovers in a packed fridge (hard): Tupperware Tetris avalanche
+- Slipping on black ice carrying presents (hard): Juggling stacked boxes while sliding
+- Waiting in the airport holiday rush (hard): Checking departure board groaning
+- Losing your voice after the countdown (hard): Waving wildly, then clutching your throat & shaking your head
+- Polar bear plunge on New Year's Day (hard): Running into freezing ocean & screaming
+- Burning the holiday roast (hard): Smoke wave & frantic oven fan
+- Pretending to love a weird present (hard): Confused pause then big fake smile
+- Packing away decorations in February (hard): Dragging dry tree out the door
+
+### Objects & Gadgets
+- Umbrella (easy): Popping open in the rain
+- Guitar (easy): Strumming six strings
+- Camera (easy): Framing shot and snapping
+- Toothbrush (easy): Squeezing paste & scrubbing
+- Scissors (easy): Two fingers snipping paper
+- Binoculars (easy): Circles over eyes scanning
+- Vacuum cleaner (easy): Pushing loud floor nozzle
+- Backpack (easy): Slinging straps over shoulders
+- Megaphone (easy): Holding a cone to your mouth, crowd covering ears
+- Alarm clock (easy): Ringing bell & hitting snooze
+- Microphone (easy): Singing on stage
+- Flashlight (easy): Shining beam in the dark
+- Chainsaw (easy): Pulling starter cord & cutting log
+- Shopping cart (easy): Pushing down grocery aisle
+- Lawnmower (easy): Pull cord and push across grass
+- Fishing rod (easy): Casting & winding reel
+- Telescope (easy): Looking up at stars
+- Suitcase (easy): Rolling luggage behind you
+- Frying pan (easy): Flipping pancakes in air
+- Headphones (easy): Over ears nodding to beat
+- VR headset (medium): Goggles on grabbing invisible air
+- Drone (medium): Remote joystick watching sky
+- Espresso machine (medium): Tamping grounds & steaming milk
+- Toaster (medium): Push lever down then POP jump
+- Blender (medium): Spinning whirl with lid held down
+- Selfie stick (medium): Extending long pole posing
+- Hair dryer (medium): Blowing hair in dramatic wind
+- Stapler (medium): Aligning papers & slamming down
+- Corkscrew (medium): Twisting into a cork, then a big pop
+- Wheelbarrow (medium): Lifting two handles & pushing a heavy load
+- Canoe (medium): Single paddle alternating sides
+- Typewriter (medium): Clacking keys & carriage return
+- Boomerang (medium): Throw away then duck return
+- Pogo stick (medium): Both hands bouncing vertically
+- Accordion (medium): Squeezing bellows in & out
+- Yo-yo (medium): Flicking wrist up and down
+- Compass (medium): Spinning needle finding North
+- Fire extinguisher (medium): Pull pin and sweep foam
+- Rubik's Cube (medium): Twisting small cube rapidly
+- Smartwatch (medium): Tapping wrist & checking steps
+- 3D Printer (hard): Layer-by-layer robotic nozzle zigzag
+- Metal detector (hard): Sweeping beach wand & digging
+- Roomba robot vacuum (hard): Bumping wall, turning, gliding
+- Noise-cancelling earbuds (hard): Putting in & suddenly peaceful
+- Swiss Army knife (hard): Flipping out five tiny tools
+- Record player (hard): Placing needle gently on vinyl
+- Cuckoo clock (hard): Tick-tock then bird popping out
+- Escalator (hard): Standing still rising smoothly
+- Revolving door (hard): Pushing glass panel walking in circle
+- Vending machine (hard): Punching code & shaking stuck snack
+- Slinky (hard): Walking coils down stairs
+- Metronome (hard): Rigid arm swinging tick-tock
+- Piñata (hard): Blindfolded swinging stick up high
+- Kaleidoscope (hard): Twisting tube in front of eye
+- Hourglass (hard): Flipping timer watching sand fall
+
+### Sports & Hobbies
+- Basketball (easy): Dribbling and jump shot
+- Soccer (easy): Kicking goal & celebration
+- Tennis (easy): Serving over the net
+- Golf (easy): Teeing up & watching far shot
+- Boxing (easy): Gloves up jab-cross dodge
+- Swimming (easy): Freestyle strokes & breathing
+- Skiing (easy): Poles & slalom knees
+- Bowling (easy): Three steps & curve release
+- Baseball (easy): Home run swing & watch
+- Archery (easy): Drawing bowstring steadily
+- Yoga (easy): Tree pose & deep breath
+- Surfing (easy): Paddling then popping up on wave
+- Weightlifting (easy): Chalk hands & heavy clean-jerk
+- Ballet (easy): Tiptoe pirouette gracefully
+- Karate (easy): Bow, block, and high kick
+- Rock climbing (easy): Reaching holds & clipping rope
+- Table tennis (easy): Quick wrist paddle rallies
+- Volleyball (easy): Bump, set, and jump spike
+- Snowboarding (easy): Sideways carving down mountain
+- Running a marathon (easy): Long stride grabbing water cup
+- Fencing (medium): Mask down & en garde lunge
+- Curling (medium): Sliding stone & frantic sweeping
+- Pickleball (medium): Underhand serve & kitchen dink
+- Figure skating (medium): Spinning jump & graceful landing
+- Kayaking (medium): Double-bladed paddle strokes
+- Gymnastics balance beam (medium): Narrow step & stuck dismount
+- Scuba diving (medium): Mask, regulator & backward roll
+- Bouldering (medium): Chalk bag & tricky overhang
+- Chess (medium): Deep chin think & slap clock
+- Knitting (medium): Two needles clicking steadily
+- Pottery wheel (medium): Shaping wet spinning clay vase
+- Gardening (medium): Pruning roses & watering can
+- Bird watching (medium): Whispering with binoculars & notebook
+- Origami (medium): Precise paper creases
+- Darts (medium): Aiming squint & bullseye fist pump
+- Pool / Billiards (medium): Chalking cue & lining up shot
+- Horseback riding (medium): Posting trot holding reins
+- Skateboarding kickflip (medium): Foot flick spin & land
+- Breakdancing (medium): Toprock & dramatic freeze
+- Photography (medium): Zooming lens & crouching low
+- Synchronized swimming (hard): Nose clip & legs up in rhythm
+- Pole vaulting (hard): Sprinting with long pole & flip
+- Disc golf (hard): Frisbee drive into chain basket
+- Slacklining (hard): Wobbly narrow strap walk
+- Calligraphy (hard): Dipping ink nib & graceful strokes
+- Sourdough bread baking (hard): Feeding starter & folding dough
+- Geocaching (hard): Checking GPS under park bench
+- Parkour (hard): Vaulting obstacle & tuck roll
+- Bobsledding (hard): Push start & tucked leaning curves
+- Speedcubing (hard): Inspecting cube & lightning fingers
+- Stand-up paddleboarding (hard): Balancing upright on water
+- Woodworking (hard): Measuring twice, sawing & sanding
+- Stargazing (hard): Pointing constellations in night sky
+- Metalsmithing (hard): Tongs from fire & anvil hammer
+- Fly fishing (hard): Whip-casting loop back and forth
+
+### Food & Cooking
+- Eating spaghetti (easy): Twirling fork & slurping
+- Flipping a pancake (easy): Pan toss & catch
+- Peeling a banana (easy): Three strips down & bite
+- Eating watermelon (easy): Big slice & spitting seeds
+- Chopping onions (easy): Slicing fast & wiping tears
+- Eating hot chili pepper (easy): Fanning mouth & gasping
+- Making a sandwich (easy): Spreading, stacking, slicing
+- Cracking an egg (easy): Tap on bowl rim & split
+- Eating corn on the cob (easy): Typewriter style side to side
+- Drinking a milkshake (easy): Hard straw pull & brain freeze
+- Slicing pizza (easy): Rolling cutter across, lifting a stretchy slice
+- Pouring cereal (easy): Box shake then milk splash
+- Grating cheese (easy): Up and down over pasta
+- Squeezing fresh orange juice (easy): Twisting half orange hard
+- Eating sushi with chopsticks (easy): Dipping soy sauce carefully
+- Baking a cake (easy): Whisking batter & frosting
+- Popping popcorn (easy): Microwave listen & handfuls
+- Eating a messy taco (easy): Head tilted sideways crunch
+- Mixing a big salad (easy): Two big spoons turning leaves in a bowl
+- Barbecuing burgers (easy): Grill spatula & smoke wave
+- Rolling sushi (medium): Bamboo mat tight roll & slice
+- Making cotton candy (medium): Spinning paper cone in cloud
+- Shucking an oyster (medium): Prying shell & slurp
+- Caramelizing crème brûlée (medium): Mini blowtorch & spoon crack
+- Kneading bread dough (medium): Dusting flour & pushing palm
+- Eating fondue (medium): Long fork dipping melted cheese
+- Pulling taffy (medium): Stretching sticky ribbon wide
+- Flambéing in a pan (medium): Sudden tall flame leap
+- Making guacamole (medium): Pitting avocado & mashing
+- Eating lobster (medium): Bib on & nutcracker claw
+- Tasting wine like a sommelier (medium): Swirl, sniff, nod seriously
+- Stir-frying in a wok (medium): High heat rapid toss
+- Opening a coconut (medium): Whacking shell & straw sip
+- Making latte art (medium): Delicate milk pitcher wiggle
+- Eating ramen (medium): Chopsticks, spoon & happy slurp
+- Whisking whipped cream by hand (medium): Exhausted fast arm circle
+- Decorating cupcakes (medium): Swirling piping bag carefully
+- Peeling a pomegranate (medium): Tapping seeds out carefully
+- Eating a giant burrito (medium): Unwrapping foil inch by inch
+- Carving a watermelon (medium): Heavy knife & juicy wedge
+- Brain freeze from a slushie (hard): Big sip then clutching forehead
+- Waiter balancing five plates (hard): Stacked forearm weaving through crowd
+- Tasting something way too salty (hard): Polite chew then desperate water
+- Ordering from a menu you can't read (hard): Squinting & pointing blindly
+- Trying to catch shrimp at a hibachi grill (hard): Mouth open leaning back
+- Cooking without setting off the smoke alarm (hard): Waving dish towel at ceiling
+- Splitting a restaurant bill with ten friends (hard): Long receipt & confused fingers
+- Eating a super flaky croissant in public (hard): Crumbs everywhere brushing lap
+- Making hand-pulled noodles (hard): Stretching, twisting, slapping table
+- Judging a cooking show dramatically (hard): Tiny bite, suspenseful pause
+- Trying to open a stubborn pistachio (hard): Fingernail battle & giving up
+- Stealing a french fry when nobody looks (hard): Sneaky quick pinch
+- Biting into a hot pizza roll too early (hard): Ha-ha open mouth cooling breath
+- Smelling fresh bread outside a bakery (hard): Floating nose follow
+- Trying to eat soup with a fork (hard): Scooping repeatedly getting nothing
+
+### Jobs & Characters
+- Astronaut (easy): Helmet & zero-gravity float
+- Firefighter (easy): Spraying heavy water hose
+- Chef (easy): Tall hat & tasting soup
+- Doctor (easy): Listening with stethoscope
+- Teacher (easy): Writing on chalkboard
+- Pilot (easy): Cockpit switches & flight yoke
+- Pirate (easy): Eye patch, hook & sword
+- Magician (easy): Waving wand & ta-da bow
+- Police officer (easy): Directing traffic & badge
+- Dentist (easy): Tiny mirror & open wide
+- Hairdresser (easy): Comb and scissor snips
+- Photographer (easy): Waving people closer, then click
+- Clown (easy): Red nose & tiny car
+- Ninja (easy): Silent crouch & throwing star
+- Cowboy (easy): Spinning lasso overhead
+- Lifeguard (easy): Whistle, binoculars & buoy dive
+- DJ (easy): One ear headphone & scratching
+- Painter (easy): Palette & easel strokes
+- Waiter (easy): Towel over arm & high tray
+- Santa Claus (easy): Big sack & belly laugh
+- Detective (medium): Magnifying glass inspecting clues
+- News anchor (medium): Tapping papers & serious camera look
+- Barista (medium): Steaming milk & shouting name
+- Flight attendant (medium): Pointing to emergency exits
+- Referee (medium): Whistle & dramatic foul signal
+- Archaeologist (medium): Brushing dust off ancient bone
+- Vampire (medium): Cape across face & fangs
+- Zombie (medium): Stiff arms stumbling forward
+- Mime (medium): Trapped inside invisible glass box
+- Fashion model (medium): Runway strut & fierce pose
+- Tour guide (medium): Holding raised umbrella walking backward
+- Stand-up comedian (medium): Mic stand & waiting for laughs
+- Tattoo artist (medium): Steady buzzing needle focus
+- Veterinarian (medium): Examining wiggly puppy
+- Architect (medium): Unrolling blueprint & measuring
+- Orchestra conductor (medium): Baton cueing violins & drums
+- Stunt double (medium): Dramatic slow-mo roll & thumbs up
+- Personal trainer (medium): Counting reps & encouraging
+- Auctioneer (medium): Pointing fast & slamming gavel
+- Librarian (medium): Shushing & stamping book
+- Air traffic controller (hard): Headset on, tracking dots on a radar screen
+- Crane operator (hard): High cabin, two levers, slow swinging hook
+- Ghost hunter (hard): EMF meter beeping in dark hall
+- Blacksmith (hard): Hammer a glowing horseshoe on the anvil
+- Storm chaser (hard): Filming giant tornado in wind
+- Food critic (hard): Tiny bite & scribbling stern notes
+- Watchmaker (hard): Eyepiece loupe & tiny tweezers
+- Beekeeper (hard): Veil hat & lifting honey frame
+- Museum security guard (hard): Hands behind back pacing slowly
+- Escape room game master (hard): Watching monitors & sending clue
+- Podcast host (hard): Headphones adjusting boom mic
+- Submarine captain (hard): Spinning periscope handles
+- Wildlife documentary narrator (hard): Hiding in bushes whispering
+- Paparazzi (hard): Ducking behind bush rapid flashes
+- Time traveler (hard): Checking futuristic wrist device confused
+
+### Hard & Funny
+- Déjà vu (hard): Freezing because this just happened
+- Procrastination (hard): Cleaning desk instead of working
+- Awkward silence (hard): Looking around coughing quietly
+- Peer pressure (hard): Reluctantly copying the group
+- Stage fright (hard): Frozen knees in front of spotlight
+- Butterfly effect (hard): Tiny flutter causing giant chaos
+- Plot twist (hard): Reading calmly then shocked gasp
+- Binge watching (hard): Clicking Next Episode at 3 AM
+- Ghosting someone (hard): Seeing text & vanishing away
+- Imposter syndrome (hard): Holding trophy looking nervously guilty
+- Monday morning (hard): Groaning drag toward coffee
+- Jet lag (hard): Wide awake at 3 AM & zombie at noon
+- Food coma (hard): Belly rub & immediate couch collapse
+- Hangry (hard): Furious until one bite turns joyful
+- Doomscrolling (hard): Endless thumb swipe with tired eyes
+- Small talk in an elevator (hard): Staring at floor numbers nodding
+- Buyer's remorse (hard): Excited swipe then checking bank horror
+- Photobombing (hard): Popping funny face behind pose
+- Multitasking (hard): Typing, drinking, phone on shoulder
+- Secondhand embarrassment (hard): Cringing & hiding face behind hands
+- Walking into a glass door (medium): Bonk nose & pretending nothing happened
+- Waving back at someone waving behind you (medium): Turning wave into hair scratch
+- Forgetting someone's name mid-chat (medium): Snapping fingers awkwardly
+- Singing the wrong lyrics confidently (medium): Belting passionately then noticing stares
+- Tripping on nothing in public (medium): Stumble turned into casual jog
+- Dropping your phone on your face in bed (medium): Lying back then sudden nose bonk
+- Trying to push a pull door (medium): Shoving twice then reading sign
+- Checking the fridge expecting new food (medium): Open, sigh, close, repeat
+- Fake laughing at a joke you didn't hear (medium): Big laugh then panicked confusion
+- Getting caught dancing in your car (medium): Jamming out then stiff stone face
+- Microwaving food still cold in the middle (medium): Hot bowl, icy center shock
+- Running out of toilet paper (medium): Empty cardboard roll despair
+- Stepping in a puddle with socks on (medium): Immediate disgusted foot lift
+- Losing your sunglasses on your head (medium): Searching everywhere then tapping forehead
+- Trying to kill a bug that suddenly flies (medium): Brave approach then full sprint flee
+- Hitting reply-all by mistake (hard): Click send then instant horror
+- Accidentally liking a 5-year-old photo (hard): Scrolling deep, tap, panic undo
+- Your foot falling asleep (medium): Standing up & pins-and-needles hop
+- Trying to look busy when the boss walks by (medium): Alt-tab & intense fake typing
+- Eating chips too loud to hear the TV (medium): Turning volume up while crunching
+- Wi-Fi disconnecting during the final boss (hard): Frantic router restart panic
+- Waiting for your food at a restaurant (medium): Excited every time waiter passes
+- Getting stuck in a sweater (medium): Arms tangled blind flailing
+- Trying to clap on beat and missing (medium): Off-rhythm awkward recovery
+- Stubbing your pinky toe (medium): Silent tearful hopping in circles
+- Parallel universe (hard): Stepping through mirror seeing opposite self
+- Time flies when you're having fun (hard): Clock flapping wings away
+- Elephant in the room (hard): Huge trunk everyone pretends not to see
+- Bite the bullet (hard): Bracing bravely for tough task
+- Break a leg (medium): Theater good luck wish
+- Spill the beans (medium): Accidentally revealing a juicy secret
+- Piece of cake (medium): Effortless slice & casual shrug
+- Under the weather (medium): Rain cloud overhead feeling sniffly
+- Couch potato (medium): Slouched holding remote & chips
+- Thinking outside the box (hard): Stepping out of invisible square with lightbulb
+
+### Disney & Cartoons
+- Mickey Mouse (easy): Big round ears & cheerful wave
+- Cinderella (easy): Losing glass slipper at midnight
+- Aladdin (easy): Rubbing magic lamp & flying carpet
+- Pinocchio (easy): Nose growing longer when lying
+- Dumbo (easy): Flapping giant elephant ears to fly
+- Peter Pan (easy): Flying through window with fairy dust
+- Winnie the Pooh (easy): Scooping sticky honey from pot
+- SpongeBob SquarePants (easy): Flipping Krabby Patties happily
+- Pikachu (easy): Pointy ears & electric thunderbolt
+- Super Mario (easy): Punching brick block upward
+- Elsa (easy): Building ice castle with swirling hands
+- Olaf (easy): Snowman loving warm hugs
+- Moana (easy): Sailing canoe across ocean waves
+- Mulan (easy): Cutting hair & training with sword
+- Beauty and the Beast (easy): Waltzing in ballroom under rose
+- The Little Mermaid (easy): Swimming with tail & combing hair with fork
+- Snow White (easy): Biting shiny apple & falling asleep
+- Sleeping Beauty (easy): Pricking finger on spinning wheel
+- Rapunzel (easy): Letting down super long hair from tower
+- Buzz Lightyear (easy): To infinity and beyond laser wrist
+- Woody (easy): Pulling string on back & cowboy hat
+- Lightning McQueen (easy): Speeding racecar ka-chow pose
+- Nemo (easy): Tiny lucky fin swimming
+- Simba (easy): Held up high on Pride Rock
+- Donald Duck (easy): Flapping arms throwing funny tantrum
+- Scooby-Doo (medium): Shivering scared & jumping into a friend's arms
+- Tom and Jerry (medium): Cat chasing tiny mouse into wall hole
+- Bugs Bunny (medium): Chomping carrot casually leaning
+- Popeye (medium): Squeezing spinach can & giant bicep pop
+- Garfield (medium): Lazy cat devouring lasagna
+- Minions (medium): Goggles cheering banana
+- Inside Out (medium): Switching rapidly from Joy to Anger
+- Encanto (medium): Lifting heavy house & glowing door
+- Coco (medium): Strumming white guitar with flower petals
+- Monsters, Inc. (medium): Roaring through closet door & laughing
+- The Incredibles (medium): Stretching arms & super speed dash
+- WALL-E (medium): Compacting trash cube & holding tiny plant
+- Up (medium): House floating away on a thousand balloons
+- Zootopia (medium): Slow sloth typing at DMV counter
+- Stitch (medium): Wild blue alien playing ukulele
+- Tinker Bell (medium): Sprinkling sparkling pixie dust
+- Genie from Aladdin (medium): Popping out of lamp granting three wishes
+- Captain Hook (medium): Hook hand terrified of ticking crocodile
+- Cruella de Vil (medium): Dramatic fur coat & reckless driving
+- Maleficent (medium): Tall horns & glowing magic staff
+- Tarzan (medium): Swinging on jungle vines & chest yell
+- Hercules (medium): Lifting massive boulder effortlessly
+- Bambi (medium): Wobbly fawn sliding on frozen pond
+- Lady and the Tramp (medium): Sharing one spaghetti strand nose to nose
+- 101 Dalmatians (medium): Counting endless spotted puppies
+- Wreck-It Ralph (hard): Giant fists smashing brick building
+- Big Hero 6 (hard): Inflatable robot fist bump balalala
+- Turning Red (hard): Poofing into giant fluffy red panda
+- Soul (hard): Playing jazz piano & floating out of body
+- Luca (hard): Splashing water & turning into sea monster
+- Brave (hard): Splitting arrow right down the middle
+- The Emperor's New Groove (hard): Drinking potion & turning into llama
+- Lilo & Stitch (hard): Hula dancing on Hawaiian beach
+- Phineas and Ferb (hard): Building backyard roller coaster before mom sees
+- Avatar: The Last Airbender (hard): Bending water, earth, fire, and air
+- My Neighbor Totoro (hard): Holding umbrella at rainy bus stop
+- Howl's Moving Castle (hard): Clanking walking castle & fire demon
+- Dragon Ball Z (hard): Charging energy beam with both palms
+- Naruto (hard): Running fast with arms straight behind back
+- One Piece (hard): Straw hat & stretching rubber punch
+- Sailor Moon (hard): Twirling magic ribbon transformation
+- Powerpuff Girls (hard): Three tiny heroes zooming through sky
+- Peppa Pig (easy): Jumping up and down in muddy puddles
+- Bluey (easy): Playful puppy playing Keepy Uppy balloon
+- PAW Patrol (easy): Rescue pups sliding down lookout tower
+- Dora the Explorer (easy): Checking backpack & asking map
+- Gravity Falls (hard): Pine tree hat reading mystery journal
+- Ponyo (hard): Running along the tops of giant waves
+- The Simpsons (medium): Slapping forehead & eating pink donut
+- Pink Panther (medium): Sneaking on tiptoes with magnifying glass
+
+### Songs & Music
+- Baby Shark (easy): Chomping hands from tiny to giant
+- YMCA (easy): Spelling four letters with both arms
+- Thriller (easy): Zombie dance claws side to side
+- Let It Go (easy): Throwing cape & shooting ice magic
+- Happy Birthday (easy): Carrying cake & blowing candles
+- Twinkle Twinkle Little Star (easy): Opening and closing sparkling fingers up high
+- We Will Rock You (easy): Stomp stomp clap rhythm
+- Gangnam Style (easy): Invisible horse riding lasso dance
+- Macarena (easy): Arms out, flip palms, hips wiggle
+- Head, Shoulders, Knees and Toes (easy): Touching body parts faster and faster
+- Jingle Bells (easy): Shaking sleigh bells & riding
+- Silent Night (easy): Shushing finger & starry sky
+- Row, Row, Row Your Boat (easy): Paddling gently down stream
+- Old MacDonald Had a Farm (easy): Tractor & barnyard animals
+- Wheels on the Bus (easy): Rolling hands round and round
+- Shake It Off (easy): Shaking shoulders and arms carefree
+- Uptown Funk (medium): Cool strut pointing fingers
+- Billie Jean (medium): Smooth moonwalk sliding backward
+- Bohemian Rhapsody (medium): Headbanging in car & dramatic opera
+- Eye of the Tiger (medium): Shadowboxing & tiger claw gaze
+- Single Ladies (medium): Pointing repeatedly at ring finger
+- Stayin' Alive (medium): Disco finger pointing up and down
+- Dancing Queen (medium): Crown on head twirling under disco ball
+- I Will Always Love You (medium): Clutching heart & towering vocal belt
+- Sweet Caroline (medium): Hands reaching out & crowd bounce
+- Don't Stop Believin' (medium): Air piano & fist pump choir
+- Walking on Sunshine (medium): Bouncing happily under bright sun
+- Singin' in the Rain (medium): Spinning umbrella around lamppost
+- My Heart Will Go On (medium): Arms wide at ship bow
+- Call Me Maybe (medium): Hand phone gesture & shrug
+- Party in the U.S.A. (medium): Nodding head & waving hands in air
+- Firework (medium): Sparkling bursts shooting from chest
+- Roar (medium): Boxing stance, then a fierce lion face
+- Despacito (medium): Slow Latin dance sway
+- Hokey Pokey (easy): Putting right foot in and shaking it
+- Cha Cha Slide (medium): Slide to the left, criss-cross
+- All I Want for Christmas Is You (medium): Gift tree then pointing straight at friend
+- Auld Lang Syne (medium): Crossed hands swaying on New Year Eve
+- Take Me Home, Country Roads (medium): Driving winding mountain lane
+- Piano Man (medium): Harmonica & swaying bar piano
+- Stairway to Heaven (hard): Climbing clouds with double-neck guitar
+- Hotel California (hard): Checking into desert inn unable to leave
+- Smells Like Teen Spirit (hard): Grunge guitar smash & mosh jump
+- Wonderwall (hard): Acoustic campfire strumming
+- Never Gonna Give You Up (hard): Classic 80s side-step Rickroll dance
+- Blinding Lights (hard): Shielding eyes from neon night headlights
+- Bad Guy (hard): Creepy shoulder bounce & smirk
+- Old Town Road (medium): Cowboy boots riding horse down street
+- Rolling in the Deep (hard): Somersaulting underwater
+- Rocket Man (medium): Blasting off into space with sunglasses
+- Yellow Submarine (medium): Periscope & underwater propeller
+- Here Comes the Sun (medium): Waking up as bright sunrise rises
+- Imagine (hard): Pointing to head dreaming of peace
+- Purple Rain (hard): Dramatic guitar solo under falling drops
+- Smooth Criminal (hard): Gravity-defying 45-degree forward lean
+- Vogue (medium): Framing face with sharp runway hands
+- Wannabe (hard): Five friends zig-a-zig-ah jumping
+- Livin' on a Prayer (hard): Clasped praying hands & soaring rock mic
+- Sweet Child O' Mine (hard): Rocking baby then epic guitar riff
+- Enter Sandman (hard): Sprinkling sleep dust & heavy metal riff
+- Africa (hard): Blessing the rains falling across continent
+- Take On Me (hard): Stepping inside sketched comic book page
+- Careless Whisper (medium): Sultry saxophone solo sway
+- Girls Just Want to Have Fun (medium): Dancing freely laughing on phone
+- Footloose (medium): Kicking off Sunday shoes & leaping
+- Cotton Eye Joe (medium): Heel-toe country line dance
+- Can't Stop the Feeling! (medium): Infectious happy groove everywhere
+- Shape of You (medium): Tracing hourglass outline & boxing
+- Sunflower (easy): Blooming petals facing bright sun
+- As It Was (hard): Spinning turntable platform running
+- Anti-Hero (hard): Pointing at self, then hiding from the mirror
+- Espresso (medium): Sipping tiny strong coffee & wide awake
+- APT. (medium): Stacking hands game & bouncing rock chorus
+- Twist and Shout (medium): Twisting low, then cupping hands to shout
+- Cruel Summer (hard): Sweating in heat wave dramatic bridge
+
+### Books & Fairy Tales
+- Little Red Riding Hood (easy): Hooded cape, basket & big wolf
+- The Three Little Pigs (easy): Huffing and puffing blowing house down
+- Goldilocks and the Three Bears (easy): Tasting hot, cold & just-right porridge
+- Jack and the Beanstalk (easy): Climbing giant vine to cloud giant
+- Hansel and Gretel (easy): Dropping breadcrumbs & nibbling candy house
+- The Tortoise and the Hare (easy): Slow steady crawl beating napping bunny
+- The Boy Who Cried Wolf (easy): Shouting wolf prank until nobody believes
+- Humpty Dumpty (easy): Sitting on wall then cracking apart
+- The Ugly Duckling (easy): Sad duck transforming into graceful swan
+- The Princess and the Pea (easy): Tossing awake on twenty stacked mattresses
+- Puss in Boots (easy): Cat strapping on tall boots with sword
+- Robin Hood (easy): Shooting arrow & giving gold to poor
+- Treasure Island (easy): X marks the spot map & digging chest
+- Alice in Wonderland (easy): Falling down rabbit hole & shrinking potion
+- Charlotte's Web (easy): Spider spinning word message above pig
+- Green Eggs and Ham (easy): Refusing plate then loving first bite
+- The Cat in the Hat (easy): Tall striped hat balancing fishbowl
+- The Very Hungry Caterpillar (easy): Munching apples, pears & turning butterfly
+- Where the Wild Things Are (medium): Crown on head leading monster rumpus
+- Charlie and the Chocolate Factory (medium): Unwrapping shiny golden ticket
+- Matilda (medium): Moving chalk & cup with mind power
+- The BFG (medium): Giant catching glowing dreams in jar
+- The Hobbit (medium): Short barefoot traveler slipping magic ring on
+- The Lord of the Rings (medium): Tossing ring into fiery volcano
+- The Chronicles of Narnia (medium): Stepping through fur coats into snowy woods
+- Sherlock Holmes (easy): Deerstalker hat, pipe & magnifying glass
+- Dracula (easy): Rising from coffin & turning into bat
+- Frankenstein (easy): Lightning bolt waking stiff monster
+- Moby-Dick (medium): Captain with harpoon chasing giant white whale
+- Romeo and Juliet (medium): Calling up to balcony & love swoon
+- Macbeth (hard): Three witches stirring bubbling cauldron
+- Hamlet (medium): Holding skull in one palm pondering
+- A Christmas Carol (medium): Grumpy miser visited by three ghosts
+- Oliver Twist (medium): Holding empty bowl asking for more
+- Pride and Prejudice (hard): Regency ball bow & proud letter reading
+- The Great Gatsby (medium): Raising champagne glass toward green light
+- To Kill a Mockingbird (hard): Courtroom lawyer adjusting round glasses
+- 1984 (hard): Big Brother camera watching every step
+- Animal Farm (hard): Barnyard pigs marching upright giving speech
+- Fahrenheit 451 (hard): Fireman burning stacks of books
+- Brave New World (hard): Futuristic pill & assembly-line clones
+- The Catcher in the Rye (hard): Red hunting hat wandering tall grain field
+- Of Mice and Men (hard): Two ranch hands dreaming of rabbit farm
+- The Old Man and the Sea (medium): Lone fisherman battling massive marlin
+- Don Quixote (medium): Knight jousting against spinning windmill
+- The Three Musketeers (medium): All for one crossing swords together
+- The Count of Monte Cristo (hard): Digging prison tunnel to island treasure
+- Les Misérables (hard): Stealing loaf of bread & waving flag
+- Around the World in 80 Days (medium): Hot air balloon racing pocket watch
+- Twenty Thousand Leagues Under the Sea (hard): Submarine viewport battling giant squid
+- Journey to the Center of the Earth (hard): Descending deep volcano crater
+- The Time Machine (medium): Pulling lever as centuries blur past
+- The Invisible Man (medium): Unwrapping face bandages showing nothing
+- Jekyll and Hyde (medium): Drinking potion & morphing wild
+- The Picture of Dorian Gray (hard): Staying young while hidden portrait ages
+- The Little Prince (medium): Tiny planet tending single rose in glass
+- The Alchemist (hard): Shepherd crossing desert dunes to pyramids
+- Life of Pi (medium): Sharing tiny lifeboat with Bengal tiger
+- The Da Vinci Code (hard): Decoding secret puzzle behind Mona Lisa
+- Dune (medium): Riding colossal sandworm across desert
+- Ender's Game (hard): Zero-gravity laser battle room
+- The Hitchhiker's Guide to the Galaxy (hard): Holding towel thumbing ride to spaceship
+- Percy Jackson (medium): Uncapping ballpoint pen into glowing bronze sword
+- Diary of a Wimpy Kid (medium): Dodging moldy cheese on school blacktop
+- The Giving Tree (medium): Tree giving apples, branches, then stump seat
+- Goodnight Moon (easy): Waving goodnight around cozy bedroom
+- The Polar Express (medium): Conductor punching golden train ticket
+- Wuthering Heights (hard): Running across windy moors knocking window
+- Jane Eyre (hard): Governess holding candle in dark mansion
+- Crime and Punishment (hard): Pacing tiny attic consumed by guilt
+- War and Peace (hard): Massive thick tome switching battle and ballroom
+- The Odyssey (hard): Tied to ship mast resisting Siren song
+- The Iliad (hard): Achilles and Hector dueling with spear and shield
+- Aesop's Fables (hard): Fox leaping unsuccessfully at high grapes
+- Grimm's Fairy Tales (medium): Spinning straw into gleaming gold
+
+### Bible & Sunday School
+- Noah's Ark (easy): Hammering huge boat & animals marching two by two
+- David and Goliath (easy): Spinning slingshot toppling towering giant
+- Jonah and the Whale (easy): Swallowed by giant fish & spat on shore
+- Parting the Red Sea (easy): Raising staff as tall waves split open
+- Daniel in the Lions' Den (easy): Praying calmly surrounded by sleepy lions
+- Adam and Eve (easy): Garden fruit tree & sneaky serpent
+- The Creation (easy): Forming sun, stars, oceans & resting
+- Baby Moses in the Basket (easy): Floating reed basket down river
+- The Burning Bush (easy): Taking off sandals before glowing flames
+- The Ten Commandments (easy): Carrying two heavy stone tablets down mountain
+- Walls of Jericho (easy): Marching seven times blowing trumpets till wall falls
+- Samson and Delilah (easy): Super strong muscles losing hair
+- Joseph's Coat of Many Colors (easy): Proudly modeling bright rainbow robe
+- The Good Samaritan (easy): Bandaging injured traveler & lifting on donkey
+- Feeding the 5,000 (easy): Multiplying five loaves and two fish
+- Walking on Water (easy): Stepping out of boat onto stormy waves
+- Calming the Storm (easy): Waking in rocking boat & hushing wind
+- Zacchaeus in the Sycamore Tree (easy): Short man climbing branches to see crowd
+- The Birth of Jesus (easy): Rocking manger baby under bright star
+- Three Wise Men (easy): Following star carrying three royal gifts
+- Shepherds in the Field (easy): Tending sheep startled by sky choir
+- The Lost Sheep (easy): Counting 99 then rescuing one on shoulders
+- The Prodigal Son (medium): Returning home to huge welcoming hug
+- The Last Supper (medium): Breaking bread around long table
+- Palm Sunday (easy): Waving palm branches cheering donkey ride
+- Fishers of Men (easy): Casting giant net pulling heavy catch
+- Tower of Babel (medium): Stacking bricks sky-high then confused languages
+- Jacob's Ladder (medium): Sleeping on stone pillow dreaming of stairway
+- Elijah and the Ravens (medium): Birds delivering bread beside brook
+- Chariot of Fire (medium): Blazing horses sweeping up into sky
+- Queen Esther (medium): Royal crown bravely approaching golden scepter
+- Ruth and Naomi (medium): Gathering wheat stalks in harvest field
+- Gideon's 300 (medium): Lapping water, smashing jars & holding torches
+- Shadrach, Meshach, and Abednego (medium): Walking unharmed inside fiery furnace
+- Writing on the Wall (medium): Floating invisible hand sketching mystery words
+- Lazarus Come Forth (medium): Stepping out wrapped in linen strips
+- Water Into Wine (medium): Pouring stone jars at wedding feast
+- The Mustard Seed (medium): Tiny pinch growing into giant sheltering tree
+- Building House on the Rock (medium): Hammering steady foundation during storm
+- Armor of God (medium): Putting on helmet, shield, belt & sword
+- Fruit of the Spirit (hard): Sharing love, joy, peace & kindness
+- The Lost Coin (medium): Lighting lamp & sweeping floor till found
+- The Widow's Mite (medium): Dropping two tiny copper coins humbly
+- Turning the Other Cheek (medium): Gentle peaceful response without fighting
+- Salt and Light (medium): Sprinkling shaker & holding bright lamp high
+- John the Baptist (medium): Preaching by river in camel coat
+- Road to Damascus (hard): Blinding flash of light knocking rider down
+- Paul's Shipwreck (hard): Tossed on waves swimming to island fire
+- Peter's Escape from Prison (hard): Chains falling off & walking past guards
+- Pentecost (hard): Rushing wind & glowing flames overhead
+- Healing the Blind Man (medium): Washing eyes & gasping at sight
+- The Ten Lepers (hard): Ten healed & one turning back to say thanks
+- Mary and Martha (medium): One frantically cooking while other sits listening
+- Hannah Praying for Samuel (hard): Silent heartfelt prayer answered with baby
+- Solomon's Wisdom (hard): King judging fairly on throne
+- Nehemiah Rebuilding the Wall (hard): Trowel in one hand, guard shield in other
+- Moses and the Brass Serpent (hard): Lifting staff high in desert camp
+- Manna from Heaven (medium): Morning dewflakes gathered into baskets
+- Water from the Rock (medium): Striking desert boulder & gushing spring
+- Joshua Stopping the Sun (hard): Pointing skyward freezing daytime
+- Balaam's Talking Donkey (medium): Stubborn donkey halting & turning to speak
+- Elisha's Floating Axe Head (hard): Axe dropping in river & floating back up
+- Naaman Dipping Seven Times (hard): Submerging in river counting one to seven
+- The Golden Calf (medium): Melting gold jewelry around camp
+- Jacob Wrestling the Angel (hard): Grappling till dawn & limping away blessed
+- Abraham Counting the Stars (medium): Stepping outside tent gazing at galaxy
+- Isaac and Rebekah at the Well (hard): Drawing water jugs for thirsty camels
+- Esau Selling His Birthright (hard): Starving hunter handing over his rights for a bowl of stew
+- The Parable of the Sower (medium): Scattering seeds on path, rocks & rich soil
+- The Pearl of Great Price (hard): Merchant selling everything for glowing gem
+- Washing the Disciples' Feet (medium): Kneeling humbly with basin and towel
+- Doubting Thomas (hard): Inspecting hands in amazed belief
+- The Great Commission (hard): Spinning globe sending messengers everywhere
+- Psalm 23 (Good Shepherd) (medium): Leading flock beside calm green stream
+- A Cheerful Giver (easy): Handing gift happily with huge smile
+
+### School & Science
+- Gravity (easy): Apple falling straight on head
+- Volcano eruption (easy): Rumbling mountain exploding lava
+- Microscope (easy): Adjusting tiny lens peering closely
+- Pop quiz (easy): Teacher passing papers & students gasping
+- Recess (easy): Bell ringing & sprinting to playground
+- Graduation (easy): Throwing square cap high in air
+- Solar eclipse (easy): Putting on glasses as moon covers sun
+- Magnet (easy): Snapping hands together or repelling
+- Static electricity (easy): Rubbing balloon making hair stand up
+- Tornado (easy): Spinning funnel whirling fast
+- Earthquake (easy): Ground shaking & ducking under desk
+- Rainbow (easy): Raindrops then wide colorful sky arc
+- Dinosaur fossil (easy): Carefully brushing ancient skeleton in rock
+- Rocket launch (easy): 3-2-1 liftoff rumbling upward
+- Homework (easy): Staring at thick workbook erasing mistakes
+- School bus (easy): Opening folding door & bumpy ride
+- Gym class (easy): Jumping jacks & climbing rope
+- Art class (easy): Smock on & splattering bright canvas
+- Fire drill (easy): Alarm ringing & lining up calmly outside
+- Snow day (easy): Checking window & cheering no school
+- Photosynthesis (medium): Plant soaking sunshine & sprouting tall
+- DNA double helix (medium): Twisting spiral ladder hands
+- Chemical reaction (medium): Pouring two beakers & foaming fizz
+- Water cycle (medium): Evaporating up, cloud forming, raining down
+- Black hole (medium): Sucking everything nearby inward
+- Telescope stargazing (medium): Aiming tube & spotting Saturn rings
+- Dissecting a frog (medium): Goggles, tweezers & squeamish face
+- Spelling bee (medium): Stepping to mic asking for definition
+- Science fair (medium): Unfolding trifold poster explaining demo
+- Cafeteria lunch tray (medium): Balancing milk carton searching for seat
+- Locking yourself out of your locker (medium): Spinning combination dial frustrated
+- Forgetting your homework at home (medium): Empty backpack panic at teacher desk
+- Raising your hand knowing the answer (easy): Waving an eager arm, half out of your seat
+- Falling asleep in class (easy): Head bobbing down then snapping awake
+- Sharpening a pencil (easy): Cranking wall sharpener loudly
+- Passing a secret note (medium): Sneaky fold sliding across desks
+- Chalk screeching on blackboard (medium): Writing then covering ears cringing
+- Pendulum (medium): Swinging back and forth hypnotically
+- Orbiting planets (medium): Spinning while circling the sun
+- Prism splitting light (hard): Single beam entering & fanning colors
+- Centrifugal force (hard): Swinging water bucket overhead without spilling
+- Friction (medium): Rubbing chilly palms together for heat
+- Sound wave (hard): Vibrating air ripples reaching ear
+- Electric circuit (hard): Connecting wires & lightbulb turning on
+- Metamorphosis (medium): Tadpole growing legs into leaping frog
+- Food chain (hard): Tiny bug eaten by frog eaten by eagle
+- Greenhouse effect (hard): Heat bouncing trapped under warm dome
+- Continental drift (hard): Puzzle continents slowly pulling apart
+- Evaporation (medium): Puddle shrinking smaller & smaller in the sun
+- Condensation (hard): Cold glass sweating water droplets
+- Buoyancy (hard): Heavy rock sinking while cork floats up
+- Newton's cradle (hard): Click-clack swinging metal balls
+- 3D geometry (medium): Tracing cube, sphere & pyramid in air
+- Pythagorean theorem (hard): Tracing right triangle measuring sides
+- Fraction (medium): Slicing pie into equal quarters
+- Calculator battery dying during test (hard): Tapping screen frantically counting fingers
+- Group project where one person does all the work (hard): Typing furiously while others nap
+- Substitute teacher (medium): Walking in as whole class cheers
+- Library quiet zone (easy): Dropping loud book & everyone shushing
+- Field trip (easy): Name tag, backpack & excited pointing
+- Show and tell (easy): Holding prized toy explaining proudly
+- Three-legged race on field day (easy): Leg tied to a partner, hopping to the line
+- Detention (medium): Staring at slow clock writing lines
+- Hall monitor (medium): Sash on & strict stop-running whistle
+- Principal's office (medium): Nervous knock & sweating in waiting chair
+- School picture day (medium): Combing hair & stiff awkward smile
+- Locker room (medium): Snapping gym bag & tying sneakers
+- Coding a robot (medium): Typing commands & watching bot beep
+- Artificial intelligence (hard): Glowing brain answering questions instantly
+- Virtual reality classroom (hard): Headset on walking through ancient Rome
+- Meteor shower (medium): Dozens of streaks zipping across night sky
+- Northern lights (Aurora) (hard): Shimmering green curtains waving in sky
+- Glacier melting (hard): Giant ice slab cracking & splashing
+- Coral reef (medium): Swaying sea plants & darting tiny fish
+- Hibernation (medium): Bear curling up sleeping all winter
+- Camouflage (medium): Freezing still blending into tree bark
+- Pollination (medium): Bee buzzing flower to flower
+- Sonar / Echolocation (hard): Bat sending pulse & listening for bounce
+- Osmosis (hard): Passing slowly through invisible membrane
+- Big Bang (hard): Tiny point expanding explosively into universe
+
+### Travel & Places
+- Eiffel Tower (easy): Tall A-frame tower & croissant
+- Statue of Liberty (easy): Holding torch high & tablet
+- Great Wall of China (easy): Winding stone steps over mountains
+- Pyramids of Egypt (easy): Triangle peaks & camel ride
+- Leaning Tower of Pisa (easy): Holding hands up pretending to prop tower
+- Big Ben (easy): Tall London clock chiming bong
+- Taj Mahal (medium): Onion dome palace & reflection pool
+- Sydney Opera House (medium): White sailboat roofs by harbor
+- Grand Canyon (easy): Peering over deep cliff & echoing shout
+- Niagara Falls (easy): Poncho on soaking under roaring waterfall
+- Mount Everest (easy): Shivering climb & planting summit flag
+- Hollywood sign (easy): Big hillside letters & red carpet
+- Times Square (medium): Craning neck at giant glowing billboards
+- Venice gondola (medium): Standing rowing long pole & singing
+- Colosseum (medium): Gladiator arena thumbs up or down
+- Safari (easy): Jeep bumpy ride snapping lion photos
+- Beach vacation (easy): Lounging in sunglasses sipping coconut
+- Camping (easy): Pitching tent & swatting mosquitoes
+- Cruise ship (easy): Deck railing waving goodbye to port
+- Airport security (easy): Taking off shoes & arms up in scanner
+- Airplane turbulence (medium): Fastening seatbelt rattling drink cup
+- Window seat vs. middle seat (medium): Fighting over tiny airplane armrests
+- Lost luggage at baggage claim (medium): Staring sadly at empty spinning belt
+- Packing an overstuffed suitcase (easy): Sitting on luggage forcing zipper shut
+- Missing your flight (medium): Sprinting through terminal as gate closes
+- Passport control (medium): Handing booklet & heavy ink stamp
+- Checking into a hotel (easy): Ringing front desk bell & keycard
+- Room service (medium): Lifting silver cloche dome with delight
+- Road trip (easy): Singing loudly in car with snacks
+- Are we there yet? (medium): Kids poking front seat checking watch
+- Getting lost without GPS (medium): Scratching head turning in circles
+- Flat tire on a highway (medium): Pulling over waving hazard triangle
+- Subway rush hour (medium): Squeezed tight holding overhead strap
+- Taxi ride in traffic (medium): Watching fare meter climb anxiously
+- Hitchhiking (easy): Thumb out smiling by roadside
+- Ski resort (easy): Riding chairlift & hot cocoa
+- Water park (easy): Zooming down twisty slide splashing
+- Amusement park (easy): Winning giant stuffed bear & cotton candy
+- Haunted house (easy): Creeping slowly & jumping at scare
+- Zoo (easy): Pointing over railing feeding giraffe
+- Aquarium (easy): Walking through glass shark tunnel
+- Museum (easy): Chin stroke admiring painting behind velvet rope
+- Art gallery (medium): Confused tilting head at abstract dot
+- Movie theater (easy): Popcorn tub & 3D glasses
+- Drive-thru (easy): Leaning out car window speaking to menu box
+- Grocery store (easy): Wobbly cart wheel & scanning items
+- Farmer's market (medium): Sniffing fresh peaches & tote bag
+- Coffee shop (easy): Typing on laptop sipping foam latte
+- Laundromat (medium): Feeding quarters watching clothes spin
+- Barbershop (easy): Cape snapped on & spinning chair
+- Spa day (easy): Cucumber slices over eyes pure bliss
+- Gym (easy): Treadmill jog & wiping towel
+- Hospital (easy): Clipboard, stethoscope & wheelchair
+- Post office (medium): Licking stamp & taping heavy parcel
+- Bank vault (medium): Spinning massive steel lock dial
+- Courtroom (medium): Banging wooden gavel shouting objection
+- Space station (medium): Floating weightless catching water blob
+- Desert oasis (medium): Crawling exhausted then spotting palm pool
+- Rainforest (medium): Pushing aside giant vines & listening to parrots
+- North Pole (easy): Freezing compass spinning & candy cane sign
+- Volcanic island (medium): Black sand beach & smoking mountain
+- Hot air balloon ride (medium): Pulling burner flame & peering over basket
+- Zip-lining (medium): Clipped harness zooming feet-first screaming
+- Bungee jumping (medium): Hesitating on ledge then leaping & bouncing
+- Skydiving (medium): Free-fall cheeks flapping & pulling parachute
+- Snorkeling (easy): Face down breathing tube kicking fins
+- Whale watching (medium): Binoculars on boat cheering huge tail splash
+- Night market (medium): Weaving through glowing street food stalls
+- Souvenir shopping (medium): Bargaining over fridge magnets & snow globe
+- Postcard writing (easy): Scribbling beach view & dropping in mailbox
+- Currency exchange (hard): Checking rate board counting unfamiliar bills
+- Language barrier (hard): Pointing & charading wildly to order food
+- Sleeping in an airport chair (medium): Hugging backpack head bobbing awkwardly
+- Overnight sleeper train (hard): Rocking gently climbing into tiny top bunk
+- Ferry crossing (medium): Wind blowing hair watching seagulls
+- Lighthouse (medium): Spinning bright warning beam over waves
+- Treehouse (easy): Climbing rope ladder & pulling it up
+- Igloo (easy): Stacking ice blocks & crawling in doorway
+- Castle drawbridge (medium): Cranking heavy chains lowering bridge
+- Secret underground bunker (hard): Heavy hatch wheel & stocked canned food
