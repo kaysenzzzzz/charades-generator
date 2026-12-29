@@ -1,1110 +1,627 @@
-/* CharadesFlow Interactive Game Engine v2.0
- * Features: Quick Card, 12-Slice Spin Wheel (Canvas + ticks), Team Party Mode,
- * URL-Shared Custom Decks, Party Dark Theme, Time's Up Summary Modal, Fullscreen Swipe Gestures.
- */
+/* CharadesFlow. No framework and no network calls: the game runs and is saved in this browser. */
 (() => {
-  // Theme switcher works globally across all pages (even editorial pages)
-  const THEME_KEY = 'charadesflow_theme_v1';
-  const themeBtn = document.getElementById('cf-theme-toggle');
-  function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    if (themeBtn) {
-      themeBtn.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
-      themeBtn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
-    }
-  }
-  try {
-    const savedTheme = localStorage.getItem(THEME_KEY);
-    if (savedTheme === 'dark' || savedTheme === 'light') applyTheme(savedTheme);
-  } catch (_) {}
+  const $ = id => document.getElementById(id);
+  const read = key => { try { return JSON.parse(localStorage.getItem(key)) ?? {}; } catch { return {}; } };
+  const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode: play on without saving */ } };
+  const html = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+
+  /* ---------- Every page: theme, menu, printing ---------- */
+  const root = document.documentElement, themeBtn = $('cf-theme');
+  const paintTheme = () => themeBtn?.setAttribute('aria-pressed', root.dataset.theme === 'dark');
   themeBtn?.addEventListener('click', () => {
-    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
-    try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('charadesflow_theme_v1', root.dataset.theme); } catch { /* not saved */ }
+    paintTheme();
   });
+  paintTheme();
+  $('cf-menu')?.addEventListener('click', e => e.currentTarget.setAttribute('aria-expanded', $('cf-nav').classList.toggle('open')));
 
-  const cfgEl = document.getElementById('charades-config');
-  if (!cfgEl) return;
-
-  const CONFIG = JSON.parse(cfgEl.textContent || '{}');
-  const WORDS = window.__CHARADES_WORDS__ || CONFIG.words || [];
-  const CATEGORIES = CONFIG.categories || [];
-  const UI = CONFIG.ui || {};
-  const STORAGE_KEY = `charadesflow_state_v2_${CONFIG.lang || 'en'}`;
-
-  // UTF-8 safe Base64URL encode/decode for shareable custom decks (?deck=...)
-  function encodeDeck(list) {
-    const json = JSON.stringify(list);
-    const bytes = new TextEncoder().encode(json);
-    let bin = '';
-    bytes.forEach(b => { bin += String.fromCharCode(b); });
-    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  }
-  function decodeDeck(token) {
-    try {
-      const b64 = token.replace(/-/g, '+').replace(/_/g, '/');
-      const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
-      const bin = atob(b64 + pad);
-      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-      const parsed = JSON.parse(new TextDecoder().decode(bytes));
-      if (Array.isArray(parsed)) {
-        return parsed.map(s => String(s).trim()).filter(Boolean).slice(0, 120);
-      }
-    } catch (_) {}
-    return [];
-  }
-
-  const state = {
-    mode: CONFIG.defaultMode || 'quick', // 'quick' | 'wheel' | 'team'
-    selectedCategories: new Set(CONFIG.defaultCategories && CONFIG.defaultCategories.length ? CONFIG.defaultCategories : CATEGORIES.map(c => c.id)),
-    difficulty: CONFIG.defaultDifficulty || 'all',
-    count: 1,
-    timerDuration: 60,
-    timeLeft: 60,
-    timerRunning: false,
-    timerInterval: null,
-    soundOn: true,
-    showHint: false,
-    usedWords: new Set(),
-    customWords: [],
-    useCustomOnly: false,
-    sharedLoaded: false,
-    currentBatch: [],
-    teams: [
-      { id: 't1', name: 'Team Sun', score: 0 },
-      { id: 't2', name: 'Team Moon', score: 0 },
-    ],
-    activeTeamIndex: 0,
-    history: [],
-    roundHistory: [], // current turn log for Time's Up modal
-    wheelSlices: [],
-    wheelAngle: 0,
-    wheelSpinning: false,
+  /** Cards print from their own sheet. It stays until the next tap, because iPhones finish printing after print() returns. */
+  window.cfPrint = cards => {
+    document.querySelector('.print-sheet')?.remove();
+    const sheet = document.createElement('div');
+    sheet.className = 'print-sheet';
+    sheet.innerHTML = cards.map(c => `<div class="print-card"><b>${html(c.text)}</b><small>${html(c.note)}</small></div>`).join('');
+    document.body.append(sheet);
+    root.classList.add('printing');
+    window.print();
+    setTimeout(() => addEventListener('pointerdown', () => { root.classList.remove('printing'); sheet.remove(); }, { once: true }), 300);
   };
 
-  // Restore saved session safely
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    if (saved) {
-      if (Array.isArray(saved.usedWords)) state.usedWords = new Set(saved.usedWords);
-      if (Array.isArray(saved.customWords)) state.customWords = saved.customWords;
-      if (Array.isArray(saved.teams) && saved.teams.length >= 2) state.teams = saved.teams;
-      if (typeof saved.soundOn === 'boolean') state.soundOn = saved.soundOn;
-    }
-  } catch (_) {}
+  const cfg = $('charades-config');
+  if (!cfg) return;
 
-  // Check URL for shared custom deck (?deck=...)
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const deckToken = params.get('deck');
-    if (deckToken) {
-      const shared = decodeDeck(deckToken);
-      if (shared.length > 0) {
-        state.customWords = shared;
-        state.useCustomOnly = true;
-        state.sharedLoaded = true;
-      }
-    }
-  } catch (_) {}
+  /* ---------- State ---------- */
+  const C = JSON.parse(cfg.textContent), UI = C.ui, WORDS = window.__CHARADES_WORDS__ ?? [];
+  const TOPICS = Object.fromEntries(C.categories.map(c => [c.id, c])), BASE = Object.keys(TOPICS);
+  const BY_TEXT = new Map(WORDS.map(w => [w.text, w]));
+  const MAX_OWN = 120, MAX_LEN = 80, SECS = [30, 45, 60, 90, 120];
+  const list = v => (Array.isArray(v) ? v : []);
+  const clean = v => [...new Set(list(v).map(s => String(s).trim().slice(0, MAX_LEN)).filter(Boolean))];
+  const t = (text, data) => text.replace(/\{(\w+)\}/g, (_, k) => data[k]);
+  const item = text => BY_TEXT.get(text) ?? { text, cat: 'own', diff: '', hint: '' };
 
-  function persist() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        usedWords: [...state.usedWords],
-        customWords: state.customWords,
-        teams: state.teams,
-        soundOn: state.soundOn,
-      }));
-    } catch (_) {}
+  const plural = (n, unit) => (n === 1 ? unit.replace(/s$/, '') : unit);
+
+  // Shared decks travel in the address (?deck=…). They never touch the player's own saved words.
+  // The host refuses addresses over about 8 KB, so a long deck goes after the #, which is never sent to it.
+  const deckUrl = code => `${location.origin}${location.pathname}${code.length > 6000 ? '#' : '?'}deck=${code}`;
+  const inLink = () => new URLSearchParams(location.search).get('deck') ?? (location.hash.startsWith('#deck=') ? location.hash.slice(6) : null);
+  const encodeDeck = words => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(words)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  function decodeDeck(token) {
+    try { return clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(token.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))))).slice(0, MAX_OWN); } catch { return []; }
   }
+  const token = inLink(), shared = decodeDeck(token ?? '');
 
-  // Web Audio Synthesizer
-  let audioCtx = null;
-  function playTone(freq, duration = 0.12, type = 'sine', volume = 0.14) {
-    if (!state.soundOn) return;
-    try {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return;
-      if (!audioCtx) audioCtx = new AudioContext();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    } catch (_) {}
-  }
-
-  function soundGotIt() {
-    playTone(523.25, 0.09, 'triangle', 0.16);
-    setTimeout(() => playTone(659.25, 0.09, 'triangle', 0.16), 85);
-    setTimeout(() => playTone(783.99, 0.18, 'triangle', 0.18), 170);
-  }
-  function soundSkip() { playTone(310, 0.12, 'sawtooth', 0.08); }
-  function soundTick() { playTone(880, 0.05, 'sine', 0.1); }
-  function soundWheelClick() { playTone(620, 0.03, 'triangle', 0.09); }
-  function soundWheelWin() {
-    playTone(587.33, 0.1, 'triangle', 0.15);
-    setTimeout(() => playTone(783.99, 0.12, 'triangle', 0.16), 100);
-    setTimeout(() => playTone(1046.5, 0.24, 'triangle', 0.18), 210);
-  }
-  function soundBuzzer() {
-    playTone(220, 0.28, 'sawtooth', 0.18);
-    setTimeout(() => playTone(185, 0.45, 'sawtooth', 0.18), 260);
-  }
-
-  // DOM refs
-  const $ = (id) => document.getElementById(id);
-  const elWordDisplay = $('cf-word-display');
-  const elCardStageInner = $('cf-card-stage-inner');
-  const elWheelWrap = $('cf-wheel-wrap');
-  const elWheelCanvas = $('cf-wheel-canvas');
-  const elWheelWinner = $('cf-wheel-winner');
-  const elWordTags = $('cf-word-tags');
-  const elHintBox = $('cf-hint-box');
-  const elHintToggle = $('cf-hint-toggle');
-  const elRemaining = $('cf-remaining-count');
-  const elTimerReadout = $('cf-timer-readout');
-  const elTimerBar = $('cf-timer-bar');
-  const elTimerStart = $('cf-timer-start');
-  const elTeamList = $('cf-team-list');
-  const elHistoryList = $('cf-history-list');
-  const elCategoryGrid = $('cf-category-grid');
-  const elFsOverlay = $('cf-fullscreen');
-  const elFsCardBody = $('cf-fs-card-body');
-  const elFsWord = $('cf-fs-word');
-  const elFsMeta = $('cf-fs-meta');
-  const elFsTimer = $('cf-fs-timer');
-  const elPrintSheet = $('cf-print-sheet');
-  const elCustomDrawer = $('cf-custom-drawer');
-  const elCustomTextarea = $('cf-custom-textarea');
-  const elSoundBtn = $('cf-sound-btn');
-  const elSharedBanner = $('cf-shared-banner');
-  const elSummaryModal = $('cf-summary-modal');
-
-  const catMap = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  }
-
-  function getPool() {
-    if (state.useCustomOnly && state.customWords.length > 0) {
-      return state.customWords.map(text => ({ text, cat: 'custom', diff: 'medium', hint: '' }));
-    }
-    const base = WORDS.filter(w => {
-      const catOk = state.selectedCategories.size === 0 || state.selectedCategories.has(w.cat);
-      const diffOk = state.difficulty === 'all' || w.diff === state.difficulty;
-      return catOk && diffOk;
-    });
-    const customItems = state.customWords.map(text => ({ text, cat: 'custom', diff: 'medium', hint: '' }));
-    return [...customItems, ...base];
-  }
-
-  function getFreshPool() {
-    return getPool().filter(w => !state.usedWords.has(w.text));
-  }
-
-  function drawWords(num = state.count) {
-    let fresh = getFreshPool();
-    if (fresh.length === 0) {
-      const full = getPool();
-      if (full.length === 0) {
-        state.currentBatch = [];
-        renderWordStage();
-        updateMeta();
-        return;
-      }
-      full.forEach(w => state.usedWords.delete(w.text));
-      fresh = getFreshPool();
-    }
-    const batch = [];
-    const poolCopy = [...fresh];
-    const target = state.mode === 'quick' ? Math.min(num, poolCopy.length) : 1;
-    for (let i = 0; i < target; i++) {
-      const idx = Math.floor(Math.random() * poolCopy.length);
-      const picked = poolCopy.splice(idx, 1)[0];
-      batch.push(picked);
-      state.usedWords.add(picked.text);
-    }
-    state.currentBatch = batch;
-    state.showHint = false;
-    persist();
-    renderWordStage();
-    updateMeta();
-    syncFullscreen();
-  }
-
-  function formatDiff(diff) {
-    if (diff === 'easy') return UI.easy || 'Easy';
-    if (diff === 'medium') return UI.medium || 'Medium';
-    if (diff === 'hard') return UI.hard || 'Hard';
-    return diff;
-  }
-
-  function renderWordStage() {
-    elWordTags.innerHTML = '';
-    elHintBox.hidden = true;
-    elHintBox.textContent = '';
-
-    if (state.currentBatch.length === 0) {
-      elWordDisplay.innerHTML = `<p class="word-main" style="font-size:1.25rem;color:var(--ink-muted)">${escapeHtml(UI.noMatch || 'No words match your current filter.')}</p>`;
-      elHintToggle.hidden = true;
-      return;
-    }
-
-    if (state.currentBatch.length === 1) {
-      const item = state.currentBatch[0];
-      const catInfo = catMap[item.cat];
-      const catName = catInfo ? `${catInfo.icon} ${catInfo.name}` : '✨ Custom';
-      elWordTags.innerHTML = `
-        <span class="word-tag">${escapeHtml(catName)}</span>
-        <span class="word-tag diff-${item.diff}">${escapeHtml(formatDiff(item.diff))}</span>
-      `;
-      elWordDisplay.innerHTML = `<p class="word-main">${escapeHtml(item.text)}</p>`;
-      if (elWheelWinner) elWheelWinner.textContent = item.text;
-      if (item.hint) {
-        elHintToggle.hidden = false;
-        elHintToggle.textContent = state.showHint ? (UI.hideHint || 'Hide Hint') : (UI.hintLabel || 'Show Acting Hint');
-        elHintBox.textContent = `💡 ${item.hint}`;
-        elHintBox.hidden = !state.showHint;
-      } else {
-        elHintToggle.hidden = true;
-      }
-    } else {
-      elWordTags.innerHTML = `<span class="word-tag">${state.currentBatch.length} Words</span>`;
-      elHintToggle.hidden = true;
-      const itemsHtml = state.currentBatch.map(item => {
-        const catInfo = catMap[item.cat];
-        const label = catInfo ? `${catInfo.icon} ${catInfo.name}` : '✨ Custom';
-        return `<li class="word-multi-item">
-          <div>
-            <strong>${escapeHtml(item.text)}</strong>
-            ${item.hint ? `<div style="font-size:0.84rem;color:var(--ink-soft)">💡 ${escapeHtml(item.hint)}</div>` : ''}
-          </div>
-          <span class="word-tag diff-${item.diff}">${escapeHtml(label)} · ${escapeHtml(formatDiff(item.diff))}</span>
-        </li>`;
-      }).join('');
-      elWordDisplay.innerHTML = `<ul class="word-multi-list">${itemsHtml}</ul>`;
+  // Kept for the whole site, per language: words already played, own words, teams, the round in progress.
+  // A shared deck is a game of its own, so its words, scores and rounds are kept apart, deck by deck.
+  const KEY = `charadesflow_state_v2_${C.lang}`, DECK = shared.length ? `_${[...token].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381).toString(36)}` : '', SHARED = `${KEY}_shared${DECK}`;
+  // A round stays on the page it was started on, so its words never turn up on another. parked: a paused round from another page.
+  let used, own, teams, turn, round, loud, secs, play, parked;
+  function load() {
+    const mine = read(KEY), theirs = shared.length ? read(SHARED) : null, s = !theirs ? mine : theirs.deck === token ? theirs : {};
+    used = new Set(list(s.usedWords)); own = clean(mine.customWords).slice(0, MAX_OWN);
+    teams = list(s.teams).filter(x => x && typeof x.name === 'string' && Number.isFinite(x.score)).slice(0, 4).map(({ name, score }) => ({ name, score }));
+    if (teams.length < 2) teams = UI.teamNames.slice(0, 2).map(name => ({ name, score: 0 }));
+    turn = teams[s.turn] ? s.turn : 0; round = s.round > 0 ? s.round : 1;
+    loud = mine.soundOn !== false; secs = SECS.includes(mine.secs) ? mine.secs : 60;
+    play = s.play && typeof s.play.cur === 'string' && s.play.left >= 0 && Array.isArray(s.play.log) ? s.play : null; parked = null;
+    if (play && (play.page ?? location.pathname) !== location.pathname) {
+      if (play.over) { turn = (turn + 1) % teams.length; if (!turn) round++; } else parked = play;
+      play = null;
     }
   }
+  load();
 
-  // ===== SPIN WHEEL ENGINE (Canvas 12-Slice Wheel) =====
-  const WHEEL_COLORS = [
-    '#e85d04', '#2563eb', '#15803d', '#9333ea',
-    '#d97706', '#0891b2', '#dc2626', '#4f46e5',
-    '#059669', '#db2777', '#ca8a04', '#0284c7',
-  ];
+  // Kept per page: mode, topics, level and the card on the table.
+  const VIEW = `charadesflow_view_v1_${location.pathname}${shared.length ? `?deck${DECK}` : ''}`, seen = read(VIEW);
+  const known = id => id in TOPICS || (id === 'own' && own.length) || (id === 'shared' && shared.length);
+  const V = {
+    mode: ['quick', 'wheel', 'team'].includes(seen.mode) ? seen.mode : C.defaultMode,
+    topics: new Set(shared.length ? ['shared'] : list(seen.topics).filter(known)),
+    level: ['all', 'easy', 'medium', 'hard'].includes(seen.level) ? seen.level : C.defaultDifficulty,
+    many: [1, 3, 5, 10].includes(seen.many) ? seen.many : 1,
+    kind: seen.kind === 'topics' ? 'topics' : 'words',
+    cur: list(seen.cur).filter(x => typeof x === 'string'),
+  };
+  if (!V.topics.size) V.topics = new Set(C.defaultCategories);
+  let past = [];   // earlier cards with the filters they were drawn under, for Back
+  const snap = () => ({ cur: V.cur, topics: new Set(V.topics), level: V.level, many: V.many });
 
-  function loadWheelSlices() {
-    let pool = getFreshPool();
-    if (pool.length < 6) pool = getPool();
-    const shuffled = [...pool].sort(() => Math.random() - 0.5);
-    const count = Math.min(12, Math.max(4, shuffled.length));
-    state.wheelSlices = shuffled.slice(0, count);
-    if (state.wheelSlices.length === 0) {
-      state.wheelSlices = [{ text: 'Add Words', cat: 'custom', diff: 'easy', hint: '' }];
-    }
-    drawWheel();
+  function save() {
+    if (play && T.on) play.left = T.left;
+    const game = { usedWords: [...used], teams, turn, round, play: play ?? parked };
+    write(KEY, { ...read(KEY), customWords: own, soundOn: loud, secs, ...(shared.length ? {} : game) });
+    if (shared.length) write(SHARED, { deck: token, ...game });
+    write(VIEW, { ...V, topics: [...V.topics] });
   }
 
+  /* ---------- Drawing words ---------- */
+  function pool({ topics, level } = V) {
+    const mine = [...(topics.has('shared') ? shared : []), ...(topics.has('own') ? own : [])].map(item);
+    const base = WORDS.filter(w => topics.has(w.cat) && (level === 'all' || w.diff === level));
+    return [...new Map([...mine, ...base].map(w => [w.text, w])).values()];
+  }
+  /** Unplayed words that aren't on the table. In a team round the table holds every word of the round. */
+  function fresh(from = pool()) {
+    const busy = new Set(V.mode === 'team' ? [play?.cur, ...(play?.log ?? []).map(l => l[0])] : V.mode === 'wheel' ? slices.map(w => w.text) : V.cur);
+    return from.filter(w => !used.has(w.text) && !busy.has(w.text));
+  }
+  const some = (n, from) => { const out = []; while (out.length < n && from.length) out.push(from.splice(Math.floor(Math.random() * from.length), 1)[0]); return out; };
+  /** Up to n fresh words. When a deck runs out it is shuffled back in, except that no word comes twice in one team round. */
+  function take(n, from = pool()) {
+    let left = fresh(from);
+    if (!left.length && from.length) {
+      from.forEach(w => used.delete(w.text));
+      left = fresh(from);
+      if (!left.length && V.mode !== 'team') left = [...from];
+      if (left.length && from.length > 1) toast(t(UI.reshuffled, { n: from.length }));
+    }
+    return some(n, left);
+  }
+  /** Deal the next card. was: the card and filters to return to with Back. */
+  function draw(dir = -1, from, was = snap()) {
+    V.cur.forEach(w => used.add(w));
+    const next = take(V.many).map(w => w.text);
+    deal(dir, from);
+    if (was.cur.length) past.push(was);
+    V.cur = next;
+    if (!T.on && !T.left) T.left = secs;
+    flick(); paint(); save();
+  }
+  function back() {
+    if (!past.length) return;
+    deal(1);
+    Object.assign(V, past.pop()); V.cur.forEach(w => used.delete(w));
+    flick(); paint(); save();
+  }
+
+  /* ---------- Timer: runs to a clock time, so a locked phone can't slow it down ---------- */
+  const T = { on: false, left: V.mode === 'team' && play ? play.left : secs, end: 0, id: 0, sec: 0 };
+  let lamp = null;   // keeps the screen awake while a round is running
+  const wake = async () => { try { lamp = await navigator.wakeLock?.request('screen'); if (!T.on) lamp?.release(); } catch { /* not supported */ } };
+  function run() {
+    if (T.on) return;
+    if (!T.left) T.left = secs;
+    T.end = Date.now() + T.left * 1000; T.on = true; T.sec = Math.ceil(T.left); T.id = setInterval(tick, 200);
+    tone(660, 0, 90); wake(); paintTime();
+  }
+  function halt() {
+    if (T.on) T.left = Math.max(0, (T.end - Date.now()) / 1000);
+    T.on = false; clearInterval(T.id); lamp?.release(); lamp = null;
+  }
+  function tick() {
+    if (!T.on) return;
+    T.left = Math.max(0, (T.end - Date.now()) / 1000);
+    const s = Math.ceil(T.left);
+    if (s !== T.sec) { T.sec = s; if (s && s <= 5) { tone(880, 0, 60); beat($('cf-full-time'), 1.18); beat($('cf-time'), 1.12); } }
+    if (!s) {
+      halt(); T.left = 0; buzz(); $('cf-say').textContent = UI.timesUp;
+      if (V.mode === 'team' && play) return over();
+    }
+    paintTime();
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else if (T.on) { tick(); wake(); } });
+  addEventListener('pagehide', save);
+  /** The clock button. A paused team round covers its word, so a pause is never a free look. */
+  const toggle = () => { T.on ? halt() : run(); if (V.mode === 'team') { if (play) play.left = T.left; paint(); } else paintTime(); save(); };
+  const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  function paintTime() {
+    const s = Math.ceil(T.left), late = s <= 10 && (T.on || !s);
+    $('cf-time').textContent = $('cf-full-time').textContent = clock(s);
+    $('cf-time-label').textContent = T.on ? UI.pauseTimer : s ? (s < secs ? UI.resume : UI.startTimer) : UI.timesUp;
+    $('cf-full-clock').setAttribute('aria-label', T.on ? UI.pauseTimer : UI.startTimer);
+    for (const el of [$('cf-timer'), $('cf-full-clock')]) { el.classList.toggle('on', T.on); el.classList.toggle('late', late); }
+    for (const el of [$('cf-bar'), $('cf-full-bar')]) el.style.transform = `scaleX(${Math.min(1, T.left / secs)})`;
+    $('cf-timer-reset').disabled = s === secs && !T.on;
+  }
+
+  /* ---------- Team rounds ---------- */
+  function startRound() {
+    if (play?.over) return openSum();
+    if (!play || !pool().some(w => w.text === play.cur)) {   // a new round, or a paused one whose word isn't in the deck now chosen
+      const first = take(1)[0];
+      if (!first) return toast(UI.noMatch);
+      if (play) play.cur = first.text; else { parked = null; play = { page: location.pathname, cur: first.text, left: secs, log: [], over: false }; T.left = secs; }
+    }
+    openFull(); run(); paint(); save();
+  }
+  function answer(ok, from) {
+    if (V.mode !== 'team') return draw(ok ? 1 : -1, from);
+    if (!play || play.over || !T.on) return;
+    const next = take(1)[0]?.text ?? '';
+    deal(ok ? 1 : -1, from);
+    play.log.push([play.cur, ok]); play.log.forEach(l => used.add(l[0])); play.cur = next;
+    if (ok) { teams[turn].score++; hit(play.log.filter(x => x[1]).length); } else flick(true);
+    if (!next) return over();   // a short deck: every word has had its go
+    paint(); save();
+  }
+  function undo() {
+    const last = play?.log.pop();
+    if (!last) return;
+    deal(last[1] ? -1 : 1);
+    if (last[1]) teams[turn].score = Math.max(0, teams[turn].score - 1);
+    used.delete(last[0]); play.cur = last[0];
+    flick(); paint(); save();
+  }
+  /** The word still on the card at the buzzer goes on the list as not guessed. One tap counts it. */
+  function over() {
+    halt(); if (play.cur) { used.add(play.cur); play.log.push([play.cur, false]); }
+    play.left = T.left; play.over = true;
+    if (full.open) full.close();
+    paint(); save(); openSum(); tune([523, 659, 784], .5);
+  }
+  function nextTurn() {
+    turn = (turn + 1) % teams.length; if (!turn) round++;
+    play = null; T.left = secs; sum.close(); paint(); save();
+  }
+  /** A note with Undo that puts the whole game back. */
+  function cleared(old, text = UI.cleared) { toast(text, () => { ({ teams, turn, round, play, parked } = old); T.left = play ? play.left : secs; paint(); save(); }); }
+  const game = () => ({ teams: teams.map(x => ({ ...x })), turn, round, play, parked });
+  function newGame() {
+    const old = game();
+    halt(); teams.forEach(x => { x.score = 0; }); turn = 0; round = 1; play = parked = null; T.left = secs;
+    if (sum.open) sum.close();
+    paint(); save(); cleared(old);
+  }
+
+  /* ---------- Wheel ---------- */
+  const wheel = $('cf-canvas');
+  let slices = [], angle = 0, spin = null, won = null, hidden = false;
+  function refill() {
+    spin = null; won = null; slices = [];   // a wheel still turning stops: its slices no longer match the filters
+    slices = kind() === 'topics' ? some(12, topicsIn()).map(id => ({ text: TOPICS[id].name, cat: id })) : take(12);
+    drawWheel(); paint();
+  }
+  /** Topics that have words under the filters now chosen. With fewer than two there is nothing to spin for, so the wheel shows words. */
+  const topicsIn = () => [...new Set(pool().map(w => w.cat))].filter(id => id in TOPICS);
+  const kind = () => (V.kind === 'topics' && topicsIn().length > 1 ? 'topics' : 'words');
+  const COLORS = ['#cf1f3c', '#1d5be0', '#0e7c42', '#d41c74', '#b84300', '#5b3fd6', '#00757d', '#a3169b', '#2f4a9e', '#8f1d4f', '#046c9c', '#6b21a8'];
   function drawWheel() {
-    if (!elWheelCanvas) return;
-    const ctx = elWheelCanvas.getContext('2d');
-    const size = elWheelCanvas.width;
-    const cx = size / 2;
-    const cy = size / 2;
-    const r = cx - 8;
-    const slices = state.wheelSlices;
-    const n = slices.length;
-    const arc = (Math.PI * 2) / n;
-
-    ctx.clearRect(0, 0, size, size);
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(state.wheelAngle);
-
-    for (let i = 0; i < n; i++) {
-      const start = i * arc;
-      const end = start + arc;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.arc(0, 0, r, start, end);
-      ctx.closePath();
-      ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#ffffff';
-      ctx.stroke();
-
-      // Label
-      ctx.save();
-      ctx.rotate(start + arc / 2);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 21px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      const raw = slices[i].text;
-      const label = raw.length > 16 ? raw.slice(0, 15) + '…' : raw;
-      ctx.fillText(label, r - 20, 7);
-      ctx.restore();
-    }
-    ctx.restore();
-
-    // Outer decorative rim
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = '#18181b';
-    ctx.stroke();
+    const x = wheel.getContext('2d'), size = wheel.width, r = size / 2, arc = Math.PI * 2 / (slices.length || 1);
+    x.clearRect(0, 0, size, size); x.save(); x.translate(r, r);
+    slices.forEach((w, i) => {
+      x.beginPath(); if (slices.length > 1) x.moveTo(0, 0); x.arc(0, 0, r - 4, i * arc, (i + 1) * arc); x.closePath();
+      x.fillStyle = COLORS[i % COLORS.length]; x.fill(); x.lineWidth = 4; x.strokeStyle = '#fff'; x.stroke();
+      x.save(); x.rotate(slices.length > 1 ? (i + .5) * arc : 0); x.textAlign = 'right'; x.textBaseline = 'middle'; x.fillStyle = '#fff';
+      const room = r - 4 - 26 - 100, edge = r - 4 - 26, gap = /[\u4e00-\u9fff]/.test(w.text) ? '' : ' ', words = w.text.split(gap);   // Chinese can break anywhere
+      const fits = (lines, max, min) => {   // largest type that fits, or 0
+        for (let px = max; px >= min; px--) { x.font = `800 ${px}px Party, "PingFang SC", system-ui, sans-serif`; if (lines.every(l => x.measureText(l).width <= room)) return px; }
+        return 0;
+      };
+      if (fits([w.text], 34, words.length > 1 ? 27 : 18)) x.fillText(w.text, edge, 1);
+      else {   // long ones go on two lines
+        let cut = 1; words.forEach((_, k) => { if (k && Math.abs(words.slice(0, k).join(gap).length - w.text.length / 2) < Math.abs(words.slice(0, cut).join(gap).length - w.text.length / 2)) cut = k; });
+        const lines = words.length > 1 ? [words.slice(0, cut).join(gap), words.slice(cut).join(gap)] : [w.text], px = fits(lines, 28, 18) || 18;
+        lines.forEach((l, k) => { while (l.length > 2 && x.measureText(l).width > room) l = `${l.replace(/…$/, '').slice(0, -1)}…`; x.fillText(l, edge, 1 + (k - (lines.length - 1) / 2) * px * 1.05); });
+      }
+      x.restore();
+    });
+    x.restore();
   }
-
   function spinWheel() {
-    if (state.wheelSpinning || state.wheelSlices.length === 0) return;
-    state.wheelSpinning = true;
-    const n = state.wheelSlices.length;
-    const arc = (Math.PI * 2) / n;
-    const startAngle = state.wheelAngle;
-    const extraSpins = (5 + Math.random() * 3) * Math.PI * 2;
-    const finalAngle = startAngle + extraSpins;
-    const duration = 3100;
-    const t0 = performance.now();
-    let lastSliceIdx = -1;
-
-    function frame(now) {
-      const elapsed = now - t0;
-      const p = Math.min(1, elapsed / duration);
-      // Smooth ease-out quartic
-      const eased = 1 - Math.pow(1 - p, 4);
-      state.wheelAngle = startAngle + (finalAngle - startAngle) * eased;
-      drawWheel();
-
-      // Pointer is at -Math.PI/2 (top 12 o'clock)
-      const norm = ((-Math.PI / 2 - state.wheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-      const curIdx = Math.floor(norm / arc) % n;
-      if (curIdx !== lastSliceIdx) {
-        lastSliceIdx = curIdx;
-        soundWheelClick();
-      }
-
-      if (p < 1) {
-        requestAnimationFrame(frame);
-      } else {
-        state.wheelSpinning = false;
-        const winner = state.wheelSlices[curIdx];
-        if (winner) {
-          state.currentBatch = [winner];
-          state.usedWords.add(winner.text);
-          state.showHint = false;
-          soundWheelWin();
-          persist();
-          renderWordStage();
-          updateMeta();
-          syncFullscreen();
-        }
-      }
-    }
-    requestAnimationFrame(frame);
+    if (spin) { spin.t0 = -Infinity; return; }   // a second tap jumps to the result
+    const i = won && kind() === 'words' ? slices.findIndex(w => w.text === won.text) : -1;
+    if (i >= 0) { slices.splice(i, 1, ...some(1, fresh())); drawWheel(); }   // a played word gives its slice to a fresh one, if any are left
+    if (!slices.length) refill();
+    if (!slices.length) return toast(UI.noMatch);
+    if (!T.on && !T.left) T.left = secs;
+    won = null; paint();
+    show($('cf-pin'));
+    spin = { t0: still() ? -Infinity : performance.now(), from: angle, by: (5 + Math.random() * 3) * Math.PI * 2, at: -1 };
+    requestAnimationFrame(turnWheel);
+  }
+  function turnWheel(now) {
+    if (!spin) return;
+    const p = Math.min(1, (now - spin.t0) / 3000), arc = Math.PI * 2 / slices.length;
+    angle = (spin.from + spin.by * (1 - (1 - p) ** 4)) % (Math.PI * 2);
+    wheel.style.transform = `rotate(${angle}rad)`;
+    const at = Math.floor((((-Math.PI / 2 - angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / arc) % slices.length;
+    if (at !== spin.at) { if (spin.at >= 0 && p < 1) { tone(620, 0, 30, .07); beat($('cf-pin'), 1.25, { duration: 90 }); } spin.at = at; }
+    if (p < 1) return requestAnimationFrame(turnWheel);
+    spin = null; land(slices[at]);
+  }
+  function land(w) {
+    hidden = kind() === 'topics';
+    if (hidden) won = take(1, pool().filter(x => x.cat === w.cat))[0]; else { won = w; used.add(w.text); }
+    tune([587, 784, 1047], 0); paint(); save();
+    if (!still()) $('cf-win').animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.9,.3,1.3)' });
   }
 
-  function applyModeUI() {
-    document.querySelectorAll('[data-mode]').forEach(b => {
-      const active = b.dataset.mode === state.mode;
-      b.classList.toggle('active', active);
-      b.setAttribute('aria-selected', active ? 'true' : 'false');
+  /* ---------- Painting ---------- */
+  const full = $('cf-full'), sum = $('cf-sum'), card = $('cf-card'), fullCard = $('cf-full-card');
+  const label = w => (w.cat in TOPICS ? `${TOPICS[w.cat].icon} ${TOPICS[w.cat].name}` : V.topics.has('shared') && shared.includes(w.text) ? UI.sharedDeck : UI.myWords) + (w.diff ? ` · ${UI[w.diff]}` : '');
+  /** The largest type that fits, so short words shout and long ones still fit the card. */
+  function fit(el, max, min) {
+    let px = max; el.style.fontSize = `${px}px`; el.style.overflowWrap = 'normal';
+    const box = el.parentNode;   // it has 4px of padding on each side
+    while (px > min && (el.scrollWidth > box.clientWidth - 9 || el.offsetHeight > box.clientHeight)) el.style.fontSize = `${px = Math.max(min, px * .93)}px`;
+    el.style.overflowWrap = '';
+  }
+  function paintCard() {
+    const team = V.mode === 'team', words = V.cur.map(item), one = words[0], many = !team && words.length > 1;
+    card.dataset.c = team ? 'team' : one?.cat ?? 'none';
+    $('cf-tag').textContent = team ? t(UI.round, { n: round }) : many ? `${words.length} ${UI.wordsUnit}` : one ? label(one) : '';
+    $('cf-word').hidden = many; $('cf-many').hidden = !many;
+    $('cf-word').textContent = team ? teams[turn].name : one?.text ?? UI.noMatch;
+    if (many) $('cf-many').innerHTML = words.map(w => `<li><b>${html(w.text)}</b><small>${html(label(w))}</small></li>`).join('');
+    const hint = $('cf-hint');
+    hint.disabled = team; hint.hidden = !team && (many || !one?.hint);
+    hint.textContent = team ? (play && !play.over ? `${UI.paused} · ${clock(Math.ceil(play.left))}` : UI.handOver) : hint.dataset.open === one?.text ? one?.hint : UI.hintLabel;
+    $('cf-full-btn').hidden = team || many || !one;
+    if (!many && !$('cf-deck').hidden) fit($('cf-word'), innerWidth < 760 ? 54 : 76, 22);
+    const shown = team ? item(play?.cur ?? '') : one;
+    if (shown) { const hold = team && !T.on; fullCard.dataset.c = hold ? 'team' : shown.cat; $('cf-full-tag').textContent = hold ? '' : label(shown); $('cf-full-word').textContent = hold ? UI.paused : shown.text; $('cf-got').textContent = hold ? UI.resume : UI.gotIt; $('cf-skip').disabled = hold; if (full.open) fit($('cf-full-word'), Math.min(120, innerWidth * .17), 26); }
+  }
+  function paint() {
+    const team = V.mode === 'team', all = pool();
+    $('cf-game').dataset.mode = V.mode;
+    document.querySelectorAll('[data-mode-btn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.modeBtn === V.mode));
+    $('cf-deck').hidden = V.mode === 'wheel'; $('cf-wheel').hidden = V.mode !== 'wheel';
+    paintCard();
+    $('cf-back').disabled = !past.length;
+    // wheel
+    const win = $('cf-win'); win.hidden = !won && !!slices.length;
+    if (!won) { win.dataset.c = 'none'; $('cf-win-tag').textContent = $('cf-win-hint').textContent = ''; $('cf-win-word').textContent = UI.noMatch; $('cf-win-show').hidden = true; }
+    if (won) { win.dataset.c = won.cat; $('cf-win-tag').textContent = hidden ? '' : label(won); $('cf-win-word').textContent = hidden ? `${TOPICS[won.cat].icon} ${TOPICS[won.cat].name}` : won.text; $('cf-win-hint').textContent = hidden ? UI.topicNote : won.hint ?? ''; $('cf-win-show').hidden = !hidden; }
+    document.querySelectorAll('[data-kind]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.kind === kind()); b.disabled = b.dataset.kind === 'topics' && topicsIn().length < 2; });
+    // teams
+    $('cf-start').textContent = play && !play.over ? UI.resume : play ? UI.finishRound : UI.startRound;
+    $('cf-end').hidden = !play || play.over;
+    document.querySelectorAll('[data-teams]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.teams === teams.length));
+    paintTeams();
+    // full card
+    full.dataset.mode = V.mode;
+    $('cf-full-hits').textContent = team && play ? play.log.filter(x => x[1]).length : '';
+    $('cf-undo').disabled = team ? !T.on || !play?.log.length : !past.length;
+    // deck
+    const every = BASE.every(id => V.topics.has(id));
+    document.querySelectorAll('[data-topic]').forEach(b => {
+      const id = b.dataset.topic, n = { own: own.length, shared: shared.length }[id];
+      if (n !== undefined) { b.hidden = !n; b.textContent = `${id === 'own' ? UI.myWords : UI.sharedDeck} (${n})`; }
+      b.setAttribute('aria-pressed', id === 'all' ? every : V.topics.has(id) && !(every && id in TOPICS));
     });
-    const isWheel = state.mode === 'wheel';
-    if (elWheelWrap) elWheelWrap.hidden = !isWheel;
-    if (elCardStageInner) elCardStageInner.hidden = isWheel;
-    if (isWheel) {
-      if (state.wheelSlices.length === 0) loadWheelSlices();
-      else drawWheel();
-    }
+    document.querySelectorAll('[data-level]').forEach(b => {
+      const id = b.dataset.level; b.setAttribute('aria-pressed', id === V.level);
+      b.disabled = id !== 'all' && id !== V.level && all.every(w => w.cat in TOPICS) && !WORDS.some(w => V.topics.has(w.cat) && w.diff === id);   // no such words in these topics
+    });
+    document.querySelectorAll('[data-many]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.many === V.many));
+    $('cf-left').textContent = `${all.filter(w => !used.has(w.text)).length} / ${all.length}`;
+    $('cf-print-n').lastElementChild.textContent = `${UI.all} (${all.length})`;
+    $('cf-secs').value = secs;
+    $('cf-sound').setAttribute('aria-pressed', loud); $('cf-sound-label').textContent = loud ? UI.soundOn : UI.soundOff;
+    paintTime();
   }
-
-  function updateMeta() {
-    const fresh = getFreshPool().length;
-    const total = getPool().length;
-    if (elRemaining) elRemaining.textContent = `${fresh} / ${total}`;
-  }
-
-  function formatTime(sec) {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${m}:${String(s).padStart(2, '0')}`;
-  }
-
-  function renderTimer() {
-    const text = formatTime(state.timeLeft);
-    elTimerReadout.textContent = text;
-    if (elFsTimer) elFsTimer.textContent = text;
-    const urgent = state.timeLeft <= 10 && state.timeLeft > 0;
-    elTimerReadout.classList.toggle('urgent', urgent);
-    elTimerBar.classList.toggle('urgent', urgent);
-    const pct = state.timerDuration > 0 ? (state.timeLeft / state.timerDuration) * 100 : 0;
-    elTimerBar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
-    elTimerStart.textContent = state.timerRunning ? (UI.pauseTimer || 'Pause') : (UI.startTimer || 'Start Timer');
-  }
-
-  function openSummaryModal() {
-    if (!elSummaryModal) return;
-    if (elFsOverlay && !elFsOverlay.hidden) elFsOverlay.hidden = true;
-    const hits = state.roundHistory.filter(h => h.status === 'hit').length;
-    const skips = state.roundHistory.filter(h => h.status === 'skip').length;
-    const total = hits + skips;
-    const acc = total > 0 ? `${Math.round((hits / total) * 100)}%` : '—';
-
-    $('cf-sum-hits').textContent = String(hits);
-    $('cf-sum-skips').textContent = String(skips);
-    $('cf-sum-acc').textContent = acc;
-
-    const sortedTeams = [...state.teams].sort((a, b) => b.score - a.score);
-    const topScore = sortedTeams[0]?.score ?? 0;
-    $('cf-sum-podium').innerHTML = sortedTeams.map((t, i) => `
-      <div class="podium-row ${i === 0 && t.score > 0 ? 'leader' : ''}">
-        <span>${i === 0 && topScore > 0 ? '👑 ' : `#${i + 1} `}${escapeHtml(t.name)}</span>
-        <span>${t.score} pts</span>
-      </div>
-    `).join('');
-
-    $('cf-sum-words').innerHTML = state.roundHistory.length > 0
-      ? state.roundHistory.map(h => `<span class="hist-chip ${h.status}">${h.status === 'hit' ? '✓' : '→'} ${escapeHtml(h.word)}</span>`).join('')
-      : `<span style="font-size:0.86rem;color:var(--ink-soft)">${escapeHtml(UI.emptyHistory || 'No cards scored this round yet.')}</span>`;
-
-    elSummaryModal.hidden = false;
-  }
-
-  function renderScoreCardBlob() {
-    return new Promise((resolve) => {
-      const c = document.createElement('canvas');
-      c.width = 1080;
-      c.height = 1350;
-      const ctx = c.getContext('2d');
-      if (!ctx) return resolve(null);
-
-      // Festive dark-mode party backdrop
-      const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
-      bg.addColorStop(0, '#0f172a');
-      bg.addColorStop(0.55, '#1e1b4b');
-      bg.addColorStop(1, '#18181b');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, 1080, 1350);
-
-      // Subtle glowing accents
-      const g1 = ctx.createRadialGradient(220, 260, 20, 220, 260, 420);
-      g1.addColorStop(0, 'rgba(217, 78, 7, 0.32)');
-      g1.addColorStop(1, 'rgba(217, 78, 7, 0)');
-      ctx.fillStyle = g1;
-      ctx.fillRect(0, 0, 1080, 1350);
-
-      const g2 = ctx.createRadialGradient(880, 980, 20, 880, 980, 420);
-      g2.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
-      g2.addColorStop(1, 'rgba(99, 102, 241, 0)');
-      ctx.fillStyle = g2;
-      ctx.fillRect(0, 0, 1080, 1350);
-
-      function roundRect(x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.arcTo(x + w, y, x + w, y + h, r);
-        ctx.arcTo(x + w, y + h, x, y + h, r);
-        ctx.arcTo(x, y + h, x, y, r);
-        ctx.arcTo(x, y, x + w, y, r);
-        ctx.closePath();
-      }
-
-      // Top badge
-      roundRect(220, 76, 640, 56, 28);
-      ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.fillStyle = '#fde68a';
-      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(UI.cardBadge || '🎭 CHARADESFLOW • PARTY RESULT', 540, 112, 600);
-
-      // Hero headline
-      const sortedTeams = [...state.teams].sort((a, b) => b.score - a.score);
-      const leader = sortedTeams[0];
-      const hits = state.roundHistory.filter(h => h.status === 'hit').length;
-      const skips = state.roundHistory.filter(h => h.status === 'skip').length;
-      const total = hits + skips;
-      const ptsUnit = UI.cardPts || 'pts';
-      const acc = total > 0 ? `${Math.round((hits / total) * 100)}%` : `${leader?.score || 0} ${ptsUnit}`;
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 62px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
-      const headline = leader && leader.score > 0
-        ? `👑 ${leader.name} ${UI.cardLeadsSuffix || 'Leads!'}`
-        : (UI.cardTitleFallback || '🎉 Game Night Result');
-      ctx.fillText(headline, 540, 224, 920);
-
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '600 30px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
-      ctx.fillText(
-        total > 0
-          ? `${UI.roundHits || 'Guessed'}: ${hits} • ${UI.roundSkips || 'Skipped'}: ${skips} • ${acc}`
-          : (UI.cardSubFallback || 'Can your party beat our score?'),
-        540,
-        282,
-        920
-      );
-
-      // Team scoreboard card
-      roundRect(84, 340, 912, 340, 32);
-      ctx.fillStyle = 'rgba(255,255,255,0.08)';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
-      ctx.fillText(UI.cardScoreboard || 'TEAM SCOREBOARD', 132, 396, 800);
-
-      sortedTeams.slice(0, 4).forEach((t, i) => {
-        const y = 448 + i * 64;
-        roundRect(132, y - 34, 816, 52, 16);
-        ctx.fillStyle = i === 0 && t.score > 0 ? 'rgba(217, 78, 7, 0.38)' : 'rgba(255,255,255,0.06)';
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '700 30px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText(`${i === 0 && t.score > 0 ? '👑 ' : `#${i + 1} `}${t.name}`, 160, y + 2, 560);
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#fde68a';
-        ctx.fillText(`${t.score} ${ptsUnit}`, 920, y + 2, 180);
-      });
-
-      // Best prompts played section
-      roundRect(84, 720, 912, 390, 32);
-      ctx.fillStyle = 'rgba(255,255,255,0.07)';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
-      ctx.fillText(UI.cardPromptsTitle || 'MEMORABLE PROMPTS ACTED OUT', 132, 776, 800);
-
-      const sampleWords = (state.roundHistory.length > 0
-        ? state.roundHistory.map(h => `${h.status === 'hit' ? '✓' : '→'} ${h.word}`)
-        : state.history.slice(0, 6).map(w => `🎭 ${w}`)
-      ).slice(0, 6);
-
-      if (sampleWords.length === 0 && state.currentWords.length > 0) {
-        sampleWords.push(`🎭 ${state.currentWords[0].text}`);
-      }
-      if (sampleWords.length === 0 && WORDS.length > 0) {
-        WORDS.slice(0, 3).forEach(w => sampleWords.push(`🎭 ${w.text}`));
-      }
-
-      sampleWords.forEach((label, idx) => {
-        const col = idx % 2;
-        const row = Math.floor(idx / 2);
-        const bx = 132 + col * 416;
-        const by = 816 + row * 86;
-        roundRect(bx, by, 396, 68, 18);
-        ctx.fillStyle = 'rgba(255,255,255,0.1)';
-        ctx.fill();
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = '600 25px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText(label, bx + 20, by + 43, 356);
-      });
-
-      // Bottom viral CTA pill
-      roundRect(100, 1174, 880, 96, 48);
-      const pillGrad = ctx.createLinearGradient(100, 1174, 980, 1270);
-      pillGrad.addColorStop(0, '#ea580c');
-      pillGrad.addColorStop(1, '#f59e0b');
-      ctx.fillStyle = pillGrad;
-      ctx.fill();
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 32px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
-      ctx.fillText(UI.cardCta || 'PLAY FREE • onlinecharadesgenerator.com', 540, 1234, 820);
-
-      c.toBlob((blob) => resolve(blob), 'image/png');
+  function paintTeams() {
+    const box = $('cf-teams');
+    if (box.children.length !== teams.length) box.innerHTML = teams.map((_, i) => `<li><button type="button" data-turn="${i}" aria-label="${html(UI.teamTurn)}"></button><input data-name="${i}" maxlength="24" aria-label="${html(UI.teamName)}" autocomplete="off"><button type="button" class="step" data-add="-1" data-i="${i}" aria-label="−1">−</button><b></b><button type="button" class="step" data-add="1" data-i="${i}" aria-label="+1">+</button></li>`).join('');
+    [...box.children].forEach((li, i) => {
+      li.classList.toggle('now', i === turn); li.firstElementChild.setAttribute('aria-pressed', i === turn); li.firstElementChild.disabled = !!play && i !== turn;
+      const name = li.querySelector('input'); if (name !== document.activeElement) name.value = teams[i].name;
+      li.querySelector('b').textContent = teams[i].score;
     });
   }
+  const ranking = () => teams.map((x, i) => ({ ...x, i })).sort((a, b) => b.score - a.score);
+  let final = false;
+  function paintSum() {
+    const order = ranking(), top = order[0].score, tied = order[1].score === top, hits = play ? play.log.filter(x => x[1]).length : 0;
+    $('cf-sum-title').textContent = !final ? (play?.left ? UI.roundOver : UI.timesUp) : tied ? UI.tie : t(UI.wins, { team: order[0].name });
+    $('cf-sum-hits').hidden = $('cf-sum-fix').hidden = $('cf-sum-words').hidden = final;
+    $('cf-sum-hits').innerHTML = `<b>${hits}</b> ${html(plural(hits, UI.roundHits))} · ${html(teams[turn].name)}`;
+    $('cf-sum-words').innerHTML = final || !play ? '' : play.log.map(([w, ok], i) => `<li><button type="button" data-log="${i}" aria-pressed="${ok}">${html(w)}</button></li>`).reverse().join('')   /* the word at the buzzer comes first: it's the one people argue about */;
+    $('cf-sum-teams').innerHTML = order.map(x => `<li${x.score === top && top ? ' class="top"' : ''}><span>${html(x.name)}</span><b>${x.score}</b></li>`).join('');
+    $('cf-sum-next').textContent = final ? UI.newGame : t(UI.nextUp, { team: teams[(turn + 1) % teams.length].name });
+    $('cf-sum-finish').hidden = final;
+  }
+  function openSum() { final = false; paintSum(); if (!sum.open) sum.showModal(); beat($('cf-sum-hits').firstElementChild, 1.35, { duration: 420 }); }
+  function openFull() { if (!full.open) full.showModal(); mainKey(); paintCard(); }
+  const mainKey = () => $(V.mode === 'team' ? 'cf-got' : 'cf-full-next').focus();
 
-  function buildChallengeText() {
-    const sortedTeams = [...state.teams].sort((a, b) => b.score - a.score);
-    const leader = sortedTeams[0];
-    const hits = state.roundHistory.filter(h => h.status === 'hit').length;
-    const total = state.roundHistory.length;
-    const ptsUnit = UI.cardPts || 'pts';
-    const scorePart = leader && leader.score > 0
-      ? `${leader.name} (${leader.score} ${ptsUnit})`
-      : (total > 0 ? `${UI.roundHits || 'Guessed'} ${hits}/${total}` : 'CharadesFlow');
-    return `🎭 ${scorePart} — ${UI.challengePlayText || 'Can your team beat us? Play free:'} ${location.origin}${location.pathname}`;
+  let toastId = 0;
+  function toast(text, undoIt) {
+    const box = $('cf-toast'); clearTimeout(toastId);
+    box.innerHTML = `<span>${html(text)}</span>${undoIt ? `<button type="button">${html(UI.undo)}</button>` : ''}`;
+    if (undoIt) box.querySelector('button').onclick = () => { box.hidden = true; undoIt(); };
+    (sum.open ? sum : full.open ? full : $('cf-game')).append(box);   // a dialog covers the page, so the note goes inside it
+    box.hidden = false; toastId = setTimeout(() => { box.hidden = true; }, undoIt ? 7000 : 2800);
   }
 
-  async function shareScoreCard(triggerBtn) {
-    const orig = triggerBtn ? triggerBtn.textContent : '';
-    if (triggerBtn) triggerBtn.textContent = `⏳ ${UI.creatingCard || 'Creating Card...'}`;
+  /* ---------- Feel: the page always shows the final state, motion only plays on top, taps are never held up ---------- */
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const beat = (el, size, o) => { if (el && !still()) el.animate([{ transform: 'scale(1)' }, { transform: `scale(${size})` }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out', ...o }); };
+  /** The old card flies off, the next one rises from the deck. */
+  function deal(dir, from = 0) {
+    if (still()) return;
+    const el = full.open ? fullCard : card, ghost = el.cloneNode(true);
+    ghost.removeAttribute('id'); ghost.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+    ghost.classList.add('ghost'); ghost.inert = true; ghost.setAttribute('aria-hidden', 'true'); ghost.style.transform = '';
+    el.parentNode.append(ghost);
+    ghost.animate([{ transform: `translateX(${from}px) rotate(${from * .03}deg)`, opacity: 1 }, { transform: `translateX(${dir * 115}%) rotate(${dir * 12}deg)`, opacity: .6 }], { duration: 270, easing: 'cubic-bezier(.35,.1,.7,1)' }).onfinish = () => ghost.remove();
+    el.animate([{ transform: 'scale(.93) translateY(12px)' }, { transform: 'none' }], { duration: 210, easing: 'cubic-bezier(.2,.9,.3,1.25)' });
+  }
+  let audio;
+  function tone(hz, wait = 0, ms = 120, vol = .11, type = 'triangle') {
+    if (!loud) return;
     try {
-      const blob = await renderScoreCardBlob();
-      if (!blob) throw new Error('no-blob');
-      const file = new File([blob], 'charadesflow-result.png', { type: 'image/png' });
-      const text = buildChallengeText();
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ title: 'CharadesFlow', text, files: [file] });
-      } else {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'charadesflow-result.png';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-      }
-      if (triggerBtn) {
-        triggerBtn.textContent = `✓ ${UI.cardReady || 'Card Ready!'}`;
-        setTimeout(() => { triggerBtn.textContent = orig; }, 2200);
-      }
-    } catch {
-      if (triggerBtn) triggerBtn.textContent = orig;
+      audio ??= new (window.AudioContext ?? window.webkitAudioContext)(); audio.resume();
+      const o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime + wait;
+      o.type = type; o.frequency.value = hz;
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .008); g.gain.exponentialRampToValueAtTime(.0008, at + ms / 1000);
+      o.connect(g).connect(audio.destination); o.start(at); o.stop(at + ms / 1000 + .03);
+    } catch { /* no sound, the game goes on */ }
+  }
+  const tune = (notes, wait) => notes.forEach((hz, i) => tone(hz, wait + i * .09, 180));
+  const shiver = ms => { if (loud && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(ms); };
+  const flick = low => { tone(low ? 196 : 392, 0, 70, .07); shiver(8); };
+  const hit = n => { const hz = [523, 587, 659, 698, 784, 880, 988, 1047][Math.min(n, 8) - 1]; tone(hz, 0, 110); tone(hz * 1.5, .08, 160); shiver(14); beat($('cf-full-hits'), 1.7); };
+  const buzz = () => { tone(208, 0, 420, .2, 'sawtooth'); tone(156, .3, 620, .2, 'sawtooth'); shiver([160, 80, 260]); };
+  function confetti(box) {
+    if (still()) return;
+    for (let i = 0; i < 46; i++) {
+      const e = document.createElement('i'); e.className = 'bit'; e.style.background = COLORS[i % COLORS.length]; box.append(e);
+      const x = (Math.random() - .5) * 460, y = 260 + Math.random() * 320;
+      e.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${x * .7}px,${-60 - Math.random() * 120}px) rotate(200deg)`, opacity: 1, offset: .3, easing: 'ease-in' }, { transform: `translate(${x}px,${y}px) rotate(${400 + Math.random() * 500}deg)`, opacity: 0 }], { duration: 1300 + Math.random() * 700, easing: 'ease-out' }).onfinish = () => e.remove();
     }
   }
+  /** Fingers can throw the card: right means guessed, left means skip. */
+  function swipe(area, el, go) {
+    let x0 = null, y0 = 0, dx = 0;
+    const move = v => { el.style.transform = v ? `translateX(${v}px) rotate(${v * .03}deg)` : ''; };
+    area.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && !e.target.closest('button')) { x0 = e.clientX; y0 = e.clientY; dx = 0; } });
+    area.addEventListener('pointermove', e => { if (x0 === null) return; dx = e.clientX - x0; if (Math.abs(dx) < Math.abs(e.clientY - y0)) dx = 0; move(dx); });
+    area.addEventListener('pointerup', () => { if (x0 === null) return; x0 = null; move(0); if (Math.abs(dx) > 60) go(dx > 0, dx); });
+    area.addEventListener('pointercancel', () => { x0 = null; move(0); });
+  }
 
-  $('cf-share-card-btn')?.addEventListener('click', (e) => shareScoreCard(e.currentTarget));
-  $('cf-sum-share-card')?.addEventListener('click', (e) => shareScoreCard(e.currentTarget));
-  $('cf-sum-copy-challenge')?.addEventListener('click', async (e) => {
-    const btn = e.currentTarget;
-    const orig = btn.textContent;
-    const text = buildChallengeText();
+  /* ---------- Sharing ---------- */
+  const said = (el, text) => { const btn = el.lastElementChild ?? el, old = btn.dataset.old ??= btn.textContent; btn.textContent = text; clearTimeout(btn.said); btn.said = setTimeout(() => { btn.textContent = old; }, 1900); };
+  async function copy(text, btn, done) {
+    try { await navigator.clipboard.writeText(text); said(btn, done); } catch { window.prompt(UI.copyWords, text); }
+  }
+  const winners = () => { const all = ranking(); return { names: all.filter(x => x.score === all[0].score).map(x => x.name), score: all[0].score }; };
+  const points = n => `${n} ${plural(n, UI.cardPts)}`;
+  const boast = () => { const w = winners(); return `${w.names.join(' + ')}: ${points(w.score)}. ${UI.challengePlayText} ${shared.length ? deckUrl(token) : `${location.origin}${location.pathname}`}`; };
+  async function scoreCard() {
+    const c = Object.assign(document.createElement('canvas'), { width: 1080, height: 1350 }), x = c.getContext('2d');
+    await document.fonts?.load('800 60px Party').catch(() => {});
+    const type = (px, color, align = 'left') => { x.font = `800 ${px}px Party, "PingFang SC", system-ui, sans-serif`; x.fillStyle = color; x.textAlign = align; };
+    const box = (bx, by, w, h, r, color) => { x.fillStyle = color; x.beginPath(); x.roundRect(bx, by, w, h, r); x.fill(); };
+    const order = ranking(), { names, score: top } = winners(), words = (play?.log ?? []).filter(l => l[1]).map(l => l[0]).slice(0, 6);
+    x.fillStyle = '#ffd43b'; x.fillRect(0, 0, 1080, 1350);
+    type(40, '#1b1730'); x.fillText('CharadesFlow', 90, 120);
+    x.save(); x.translate(540, 440); x.rotate(-.035); box(-450, -240, 900, 480, 44, '#1b1730'); x.rotate(.055); box(-450, -240, 900, 480, 44, '#d41c74');
+    type(40, '#fff', 'center'); x.fillText(names.length > 1 ? UI.tie : UI.winner, 0, -130, 800);
+    type(104, '#fff', 'center'); x.fillText(names.join(' + '), 0, 10, 800);
+    type(90, '#ffd43b', 'center'); x.fillText(points(top), 0, 150, 800); x.restore();
+    order.forEach((o, i) => { type(44, '#1b1730'); x.fillText(o.name, 90, 790 + i * 66, 700); type(44, '#1b1730', 'right'); x.fillText(o.score, 990, 790 + i * 66); });
+    if (words.length) {   // some of the last round's words, under the name of the team that got them
+      type(34, '#1b1730'); const line = () => `${teams[turn].name}: ${words.join(' · ')}`;
+      while (words.length > 1 && x.measureText(line()).width > 900) words.pop();
+      x.fillText(line(), 90, 820 + order.length * 66 + 40, 900);
+    }
+    box(90, 1190, 900, 100, 50, '#1b1730'); type(38, '#fff', 'center'); x.fillText(UI.cardCta, 540, 1253, 820);
+    return new Promise(ok => c.toBlob(ok, 'image/png'));
+  }
+  async function shareCard(btn) {
     try {
-      await navigator.clipboard.writeText(text);
-      btn.textContent = `✓ ${UI.copied || 'Copied!'}`;
-      setTimeout(() => { btn.textContent = orig; }, 2000);
-    } catch {
-      window.prompt('Copy:', text);
-    }
-  });
-
-  function startTimer() {
-    if (state.timerRunning) return;
-    if (state.timeLeft <= 0) state.timeLeft = state.timerDuration;
-    state.timerRunning = true;
-    playTone(660, 0.08, 'sine', 0.12);
-    renderTimer();
-    state.timerInterval = setInterval(() => {
-      state.timeLeft -= 1;
-      if (state.timeLeft > 0 && state.timeLeft <= 5) soundTick();
-      if (state.timeLeft <= 0) {
-        state.timeLeft = 0;
-        stopTimer();
-        soundBuzzer();
-        openSummaryModal();
-      }
-      renderTimer();
-    }, 1000);
+      const file = new File([await scoreCard()], 'charadesflow-result.png', { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) return await navigator.share({ title: 'CharadesFlow', text: boast(), files: [file] });
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); said(btn, UI.cardReady);
+    } catch (e) { if (e.name !== 'AbortError') toast(UI.failed); }
   }
 
-  function stopTimer() {
-    state.timerRunning = false;
-    if (state.timerInterval) clearInterval(state.timerInterval);
-    state.timerInterval = null;
-    renderTimer();
+  /* ---------- Controls ---------- */
+  const show = el => { if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start', behavior: still() ? 'instant' : 'smooth' }); };
+  const on = (id, fn) => $(id).addEventListener('click', fn);
+  const each = (attr, fn) => document.querySelectorAll(`[data-${attr}]`).forEach(b => b.addEventListener('click', () => fn(b.getAttribute(`data-${attr}`))));
+  /** After a change of deck: keep the card if it still belongs, otherwise deal a new one. */
+  function redeck(was) {
+    if (!pool().length) V.level = 'all';   // the topics now chosen have no words of that level
+    const inside = new Set(pool().map(w => w.text));
+    if (V.mode === 'wheel') refill(); else { spin = null; slices = []; won = null; }   // the wheel is filled afresh when it is next opened
+    if (V.cur.length !== Math.min(V.many, inside.size) || !V.cur.every(w => inside.has(w))) { if (V.mode === 'quick') return draw(-1, 0, was); V.cur = []; }
+    paint(); save();
   }
-
-  function resetTimer(newDuration) {
-    stopTimer();
-    if (newDuration) state.timerDuration = newDuration;
-    state.timeLeft = state.timerDuration;
-    renderTimer();
+  function setMode(mode) {
+    if (mode !== V.mode) { halt(); spin = null; if (V.mode === 'team' && play) play.left = T.left; V.mode = mode; T.left = mode === 'team' && play ? play.left : secs; }
+    if (mode === 'wheel' && !slices.length) refill();
+    if (mode === 'quick' && !V.cur.length) V.cur = take(V.many).map(w => w.text);
+    paint(); save();
+    if (mode === 'team' && play?.over) openSum();
   }
+  each('mode-btn', setMode);
+  each('topic', id => {
+    const every = BASE.every(b => V.topics.has(b)), was = snap();
+    if (id === 'all') V.topics = new Set(BASE);
+    else if (every && BASE.length > 1) V.topics = new Set([id]);   // from "All", one tap picks just that topic
+    else if (!V.topics.delete(id)) V.topics.add(id);
+    if (!V.topics.size) V.topics = new Set(BASE);
+    redeck(was);
+  });
+  each('level', level => { const was = snap(); V.level = level; redeck(was); });
+  each('many', n => { const was = snap(); V.many = +n; redeck(was); show($('cf-game')); });
+  each('kind', id => { V.kind = id; refill(); save(); });
+  each('teams', n => {
+    const old = game(), lost = turn >= n;   // the team whose turn it is goes, and its round with it
+    while (teams.length < n) teams.push({ name: UI.teamNames[teams.length], score: 0 });
+    teams.length = +n; if (lost) { turn = 0; play = parked = null; T.left = secs; }
+    paint(); save();
+    if (old.teams.slice(n).some(x => x.score) || (lost && (old.play || old.parked))) cleared(old, `${UI.teams}: ${n}`);
+  });
+  on('cf-generate-btn', () => draw()); on('cf-back', back);
+  on('cf-hint', e => { const h = e.currentTarget, w = V.cur[0]; h.dataset.open = h.dataset.open === w ? '' : w; paintCard(); });
+  on('cf-spin', spinWheel); on('cf-hub', spinWheel); on('cf-refill', refill);
+  on('cf-win-show', () => { hidden = false; used.add(won.text); paint(); save(); beat($('cf-win-word'), 1.12); });
+  on('cf-start', startRound); on('cf-end', over);
+  on('cf-timer', toggle);
+  on('cf-timer-reset', () => { halt(); T.left = secs; paintTime(); });
+  $('cf-secs').addEventListener('change', e => { secs = +e.target.value; if (!(V.mode === 'team' && play)) { halt(); T.left = secs; } paintTime(); save(); });
+  on('cf-reshuffle', () => { const old = new Set(used); pool().forEach(w => used.delete(w.text)); paint(); save(); toast(UI.shuffled, () => { used = old; paint(); save(); }); });
+  on('cf-new-game', newGame);
+  $('cf-teams').addEventListener('click', e => {
+    const step = e.target.closest('[data-add]'), who = e.target.closest('[data-turn]');
+    if (step) { const x = teams[+step.dataset.i]; x.score = Math.max(0, x.score + +step.dataset.add); } else if (who && !play) { if (turn !== +who.dataset.turn) parked = null; turn = +who.dataset.turn; } else return;
+    paint(); save();
+  });
+  $('cf-teams').addEventListener('input', e => { teams[+e.target.dataset.name].name = e.target.value.trim() || UI.teamNames[+e.target.dataset.name]; paintCard(); save(); });
+  $('cf-teams').addEventListener('focusout', () => paintTeams());
 
-  function renderTeams() {
-    if (!elTeamList) return;
-    elTeamList.innerHTML = state.teams.map((t, idx) => `
-      <div class="team-row ${idx === state.activeTeamIndex ? 'active-team' : ''}" data-team-idx="${idx}">
-        <input class="team-name-input" aria-label="Team name" value="${escapeHtml(t.name)}" data-team-name="${idx}" />
-        <div class="team-score-ctrl">
-          <button type="button" class="score-mini-btn" data-score-delta="-1" data-idx="${idx}" aria-label="Decrease score">−</button>
-          <span class="score-badge">${t.score}</span>
-          <button type="button" class="score-mini-btn" data-score-delta="1" data-idx="${idx}" aria-label="Increase score">+</button>
-        </div>
-      </div>
-    `).join('');
+  // full card
+  on('cf-full-btn', openFull); on('cf-full-close', () => full.close());
+  on('cf-full-clock', toggle);
+  on('cf-got', () => (T.on ? answer(true) : toggle())); on('cf-skip', () => answer(false)); on('cf-full-next', () => draw());
+  on('cf-undo', () => (V.mode === 'team' ? undo() : back()));
+  full.addEventListener('close', () => { if (V.mode === 'team' && play && !play.over) { halt(); play.left = T.left; } paint(); save(); });
+  full.addEventListener('click', e => { if (e.detail) mainKey(); });   // after a mouse click, Space is the main button again
+  swipe(full, fullCard, answer);
+  swipe(card, card, (right, dx) => { if (V.mode === 'quick') draw(right ? 1 : -1, dx); });
+
+  // end of a round
+  $('cf-sum-words').addEventListener('click', e => {
+    const b = e.target.closest('[data-log]'); if (!b) return;
+    const l = play.log[+b.dataset.log]; l[1] = !l[1]; teams[turn].score = Math.max(0, teams[turn].score + (l[1] ? 1 : -1));
+    flick(!l[1]); paintSum(); paint(); save(); $('cf-sum-words').querySelector(`[data-log="${b.dataset.log}"]`).focus();
+  });
+  on('cf-sum-next', () => (final ? newGame() : nextTurn()));
+  on('cf-sum-finish', () => { final = true; paintSum(); confetti($('cf-sum-title')); tune([523, 659, 784, 1047], 0); });
+  on('cf-sum-share', e => shareCard(e.currentTarget)); on('cf-sum-copy', e => copy(boast(), e.currentTarget, UI.copied));
+
+  // tools
+  on('cf-sound', () => { loud = !loud; paint(); save(); if (loud) flick(); });
+  on('cf-copy', e => copy(V.cur.join('\n'), e.currentTarget, UI.copied));
+  on('cf-print', () => {
+    const n = $('cf-print-n').value, all = pool().sort(() => Math.random() - .5);
+    if (!all.length) return toast(UI.noMatch);
+    window.cfPrint(all.slice(0, n === 'all' ? all.length : +n).map(w => ({ text: w.text, note: label(w).replace(/^\S+ /, m => (w.cat in TOPICS ? '' : m)) })));
+  });
+  const text = $('cf-custom-text'), drawer = $('cf-custom');
+  on('cf-custom-btn', e => { drawer.hidden = !drawer.hidden; e.currentTarget.setAttribute('aria-expanded', !drawer.hidden); if (!drawer.hidden) { text.value ||= own.join('\n'); text.focus(); } });
+  function keepOwn() {
+    const words = clean(text.value.split('\n'));
+    if (!words.length) { text.focus(); return false; }
+    const before = own.join('\n');
+    own = words.slice(0, MAX_OWN); text.value = own.join('\n');
+    const real = s => { const deck = new Set(pool(s).map(w => w.text)); return s.cur.every(w => deck.has(w)); };   // Back never returns to a word that was edited out of its deck
+    past = past.filter(real); if (!real(V)) V.cur = [];
+    if (own.join('\n') !== before && V.topics.has('own')) redeck();
+    if (words.length > MAX_OWN) toast(t(UI.tooMany, { n: MAX_OWN }));
+    save(); paint(); return true;
   }
+  on('cf-custom-save', () => {
+    if (!keepOwn()) return;
+    const was = snap(); V.topics = new Set(['own']); drawer.hidden = true; $('cf-custom-btn').setAttribute('aria-expanded', false); redeck(was);
+    $('cf-game').scrollIntoView({ block: 'start', behavior: still() ? 'auto' : 'smooth' });
+  });
+  on('cf-custom-share', e => { if (keepOwn()) copy(deckUrl(encodeDeck(own)), e.currentTarget, UI.shareCopied); });
+  on('cf-custom-clear', () => {
+    if (!own.length) { text.value = ''; return; }
+    const old = own, was = snap(), before = [...past];
+    own = []; text.value = ''; V.topics.delete('own'); if (!V.topics.size) V.topics = new Set(C.defaultCategories); redeck(); past = [];
+    paint(); toast(UI.clearedWords, () => { own = old; past = before; text.value = own.join('\n'); Object.assign(V, was); V.cur.forEach(w => used.delete(w)); if (V.mode === 'wheel') refill(); paint(); save(); });
+  });
 
-  function renderHistory() {
-    if (!elHistoryList) return;
-    if (state.history.length === 0) {
-      elHistoryList.innerHTML = `<span style="font-size:0.86rem;color:var(--ink-soft)">${escapeHtml(UI.emptyHistory || 'Start drawing cards to track results here.')}</span>`;
-      return;
-    }
-    elHistoryList.innerHTML = state.history.slice(0, 18).map(h =>
-      `<span class="hist-chip ${h.status}">${h.status === 'hit' ? '✓' : '→'} ${escapeHtml(h.word)}</span>`
-    ).join('');
+  // A clicked button lets go of the focus, so the next Space draws a word instead of undoing the click. (detail is 0 when the click came from the keyboard.)
+  $('cf-game').addEventListener('click', e => { if (e.detail) e.target.closest('button')?.blur(); });
+  addEventListener('keydown', e => {
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (full.open) { if (e.key === 'ArrowRight') answer(true); else if (e.key === 'ArrowLeft') { if (V.mode === 'team') answer(false); else back(); } return; }
+    if (e.code !== 'Space' || sum.open || (document.activeElement && document.activeElement !== document.body)) return;   // Space belongs to whatever has focus
+    e.preventDefault();
+    if (V.mode === 'wheel') spinWheel(); else if (V.mode === 'team') startRound(); else draw();
+  });
+  // Another tab changed the saved words or scores: pick them up so this tab doesn't write old ones back.
+  addEventListener('storage', e => { if ([KEY, SHARED].includes(e.key) && !T.on && !sum.open) { load(); paint(); } });
+  let width = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== width || full.open) { width = innerWidth; paintCard(); } });
+  function route() {   // #wheel, #team or #animals in the address
+    const h = location.hash.slice(1);
+    if (h && full.open) full.close(); if (h && sum.open) sum.close();
+    if (h in TOPICS) { const was = snap(); V.topics = new Set([h]); V.level = 'all'; setMode('quick'); redeck(was); } else if (['quick', 'wheel', 'team'].includes(h)) setMode(h); else return;
+    scrollTo({ top: 0, behavior: 'instant' });
   }
-
-  function renderCategories() {
-    if (!elCategoryGrid) return;
-    elCategoryGrid.innerHTML = CATEGORIES.map(c => {
-      const sel = state.selectedCategories.has(c.id);
-      return `<button type="button" class="cat-pill ${sel ? 'selected' : ''}" data-cat="${c.id}" aria-pressed="${sel}">${c.icon} ${escapeHtml(c.name)}</button>`;
-    }).join('');
-  }
-
-  function syncFullscreen() {
-    if (!elFsOverlay || elFsOverlay.hidden) return;
-    const item = state.currentBatch[0];
-    if (!item) return;
-    elFsWord.textContent = item.text;
-    const catInfo = catMap[item.cat];
-    elFsMeta.textContent = `${catInfo ? catInfo.icon + ' ' + catInfo.name : '✨ Custom'} · ${formatDiff(item.diff)}`;
-  }
-
-  function handleGotIt() {
-    const item = state.currentBatch[0];
-    if (item) {
-      const rec = { word: item.text, status: 'hit' };
-      state.history.unshift(rec);
-      state.roundHistory.unshift(rec);
-      if (state.teams[state.activeTeamIndex]) {
-        state.teams[state.activeTeamIndex].score += 1;
-      }
-      soundGotIt();
-      persist();
-      renderTeams();
-      renderHistory();
-    }
-    if (state.mode === 'wheel') spinWheel();
-    else drawWords(state.mode === 'team' ? 1 : state.count);
-  }
-
-  function handleSkip() {
-    const item = state.currentBatch[0];
-    if (item) {
-      const rec = { word: item.text, status: 'skip' };
-      state.history.unshift(rec);
-      state.roundHistory.unshift(rec);
-      soundSkip();
-      renderHistory();
-    }
-    if (state.mode === 'wheel') spinWheel();
-    else drawWords(state.mode === 'team' ? 1 : state.count);
-  }
-
-  function advanceNextTeam() {
-    state.activeTeamIndex = (state.activeTeamIndex + 1) % state.teams.length;
-    state.roundHistory = [];
-    resetTimer();
-    renderTeams();
-    if (elSummaryModal) elSummaryModal.hidden = true;
-    if (state.mode !== 'wheel') drawWords(1);
-  }
-
-  function buildPrintCards() {
-    if (!elPrintSheet) return;
-    const pool = getPool();
-    const sample = [...pool].sort(() => Math.random() - 0.5).slice(0, 24);
-    elPrintSheet.innerHTML = sample.map(w => {
-      const catInfo = catMap[w.cat];
-      return `<div class="print-card">
-        <div class="print-card-title">${escapeHtml(w.text)}</div>
-        <div class="print-card-meta">${escapeHtml(catInfo ? catInfo.name : 'Custom')} · ${escapeHtml(formatDiff(w.diff))}</div>
-      </div>`;
-    }).join('');
-  }
-
-  // ===== FULLSCREEN TOUCH SWIPE GESTURES (Right = Got It, Left = Skip) =====
-  let swipeStartX = 0;
-  let swipeDeltaX = 0;
-  elFsOverlay?.addEventListener('touchstart', (e) => {
-    if (e.touches.length !== 1) return;
-    swipeStartX = e.touches[0].clientX;
-    swipeDeltaX = 0;
-  }, { passive: true });
-  elFsOverlay?.addEventListener('touchmove', (e) => {
-    if (e.touches.length !== 1) return;
-    swipeDeltaX = e.touches[0].clientX - swipeStartX;
-    if (elFsCardBody) {
-      const clamped = Math.max(-140, Math.min(140, swipeDeltaX));
-      elFsCardBody.style.transform = `translateX(${clamped}px) rotate(${clamped * 0.04}deg)`;
-    }
-    elFsOverlay.classList.toggle('swipe-hit', swipeDeltaX > 55);
-    elFsOverlay.classList.toggle('swipe-skip', swipeDeltaX < -55);
-  }, { passive: true });
-  elFsOverlay?.addEventListener('touchend', () => {
-    if (elFsCardBody) elFsCardBody.style.transform = '';
-    elFsOverlay.classList.remove('swipe-hit', 'swipe-skip');
-    if (swipeDeltaX > 65) handleGotIt();
-    else if (swipeDeltaX < -65) handleSkip();
-    swipeDeltaX = 0;
+  // A shared deck stays on the table until the player taps Leave: links within this page keep it, and keep it in the address.
+  if (shared.length) document.querySelectorAll('a[href*="#"]').forEach(a => { if (a.pathname === location.pathname) a.href = a.hash; });
+  addEventListener('hashchange', () => {
+    const now = inLink();
+    if (now !== null && now !== token) return location.reload();   // another deck was pasted into the address bar
+    route();
+    if (now === null && shared.length) history.replaceState(null, '', `#deck=${token}`);
+  });
+  $('cf-nav').addEventListener('click', e => {   // the menu can point at this same page
+    const a = e.target.closest('a[href*="#"]'); if (!a) return;
+    $('cf-nav').classList.remove('open'); $('cf-menu').setAttribute('aria-expanded', false);
+    if (a.hash === location.hash) route();
   });
 
-  // ===== EVENT BINDINGS =====
-  document.querySelectorAll('[data-mode]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.mode = btn.dataset.mode;
-      if (state.mode === 'team') {
-        state.count = 1;
-        document.querySelectorAll('[data-count]').forEach(b => b.classList.toggle('active', b.dataset.count === '1'));
-      }
-      applyModeUI();
-      if (state.mode !== 'wheel') drawWords(state.mode === 'team' ? 1 : state.count);
-    });
-  });
-
-  $('cf-wheel-spin')?.addEventListener('click', spinWheel);
-  $('cf-wheel-center-spin')?.addEventListener('click', spinWheel);
-  $('cf-wheel-reload')?.addEventListener('click', loadWheelSlices);
-
-  elCategoryGrid.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-cat]');
-    if (!btn) return;
-    const cat = btn.dataset.cat;
-    if (state.selectedCategories.has(cat)) {
-      if (state.selectedCategories.size > 1) state.selectedCategories.delete(cat);
-    } else {
-      state.selectedCategories.add(cat);
-    }
-    state.useCustomOnly = false;
-    if (elSharedBanner) elSharedBanner.hidden = true;
-    renderCategories();
-    updateMeta();
-    if (state.mode === 'wheel') loadWheelSlices();
-  });
-
-  $('cf-cat-all')?.addEventListener('click', () => {
-    CATEGORIES.forEach(c => state.selectedCategories.add(c.id));
-    state.useCustomOnly = false;
-    if (elSharedBanner) elSharedBanner.hidden = true;
-    renderCategories();
-    updateMeta();
-    if (state.mode === 'wheel') loadWheelSlices();
-  });
-
-  document.querySelectorAll('[data-diff]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.difficulty = btn.dataset.diff;
-      document.querySelectorAll('[data-diff]').forEach(b => b.classList.toggle('active', b === btn));
-      updateMeta();
-      if (state.mode === 'wheel') loadWheelSlices();
-      else drawWords();
-    });
-  });
-
-  document.querySelectorAll('[data-count]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.count = Number(btn.dataset.count) || 1;
-      document.querySelectorAll('[data-count]').forEach(b => b.classList.toggle('active', b === btn));
-      if (state.mode === 'wheel') {
-        state.mode = 'quick';
-        applyModeUI();
-      }
-      drawWords();
-    });
-  });
-
-  document.querySelectorAll('[data-timer-sec]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const sec = Number(btn.dataset.timerSec) || 60;
-      document.querySelectorAll('[data-timer-sec]').forEach(b => b.classList.toggle('active', b === btn));
-      resetTimer(sec);
-    });
-  });
-
-  $('cf-generate-btn')?.addEventListener('click', () => {
-    playTone(440, 0.06, 'sine', 0.08);
-    drawWords();
-  });
-  $('cf-gotit-btn')?.addEventListener('click', handleGotIt);
-  $('cf-skip-btn')?.addEventListener('click', handleSkip);
-  $('cf-fs-gotit')?.addEventListener('click', handleGotIt);
-  $('cf-fs-skip')?.addEventListener('click', handleSkip);
-
-  elHintToggle?.addEventListener('click', () => {
-    state.showHint = !state.showHint;
-    renderWordStage();
-  });
-
-  elTimerStart?.addEventListener('click', () => state.timerRunning ? stopTimer() : startTimer());
-  $('cf-timer-reset')?.addEventListener('click', () => resetTimer());
-  $('cf-finish-round')?.addEventListener('click', openSummaryModal);
-
-  $('cf-sum-close')?.addEventListener('click', () => { elSummaryModal.hidden = true; });
-  $('cf-sum-continue')?.addEventListener('click', () => { elSummaryModal.hidden = true; });
-  $('cf-sum-next-team')?.addEventListener('click', advanceNextTeam);
-
-  $('cf-reshuffle-btn')?.addEventListener('click', () => {
-    state.usedWords.clear();
-    persist();
-    updateMeta();
-    if (state.mode === 'wheel') loadWheelSlices();
-    else drawWords();
-  });
-
-  elSoundBtn?.addEventListener('click', () => {
-    state.soundOn = !state.soundOn;
-    elSoundBtn.textContent = state.soundOn ? `🔊 ${UI.soundOn || 'Sound On'}` : `🔇 ${UI.soundOff || 'Muted'}`;
-    persist();
-  });
-
-  $('cf-fullscreen-btn')?.addEventListener('click', () => {
-    if (state.currentBatch.length === 0) drawWords(1);
-    elFsOverlay.hidden = false;
-    syncFullscreen();
-  });
-  $('cf-fs-close')?.addEventListener('click', () => { elFsOverlay.hidden = true; });
-
-  $('cf-copy-btn')?.addEventListener('click', async () => {
-    const text = state.currentBatch.map(w => w.text).join('\n');
-    if (!text) return;
-    try {
-      await navigator.clipboard.writeText(text);
-      const btn = $('cf-copy-btn');
-      const old = btn.textContent;
-      btn.textContent = `✓ ${UI.copied || 'Copied!'}`;
-      setTimeout(() => { btn.textContent = old; }, 1600);
-    } catch (_) {}
-  });
-
-  $('cf-print-btn')?.addEventListener('click', () => {
-    buildPrintCards();
-    window.print();
-  });
-
-  $('cf-custom-toggle')?.addEventListener('click', () => {
-    elCustomDrawer.hidden = !elCustomDrawer.hidden;
-    if (!elCustomDrawer.hidden && elCustomTextarea && !elCustomTextarea.value && state.customWords.length) {
-      elCustomTextarea.value = state.customWords.join('\n');
-    }
-  });
-
-  function saveCustomFromTextarea() {
-    const lines = (elCustomTextarea.value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    state.customWords = [...new Set(lines)].slice(0, 120);
-    state.useCustomOnly = state.customWords.length > 0;
-    persist();
-    updateMeta();
-    if (state.mode === 'wheel') loadWheelSlices();
-    else drawWords();
-    return state.customWords;
-  }
-
-  $('cf-custom-save')?.addEventListener('click', () => {
-    saveCustomFromTextarea();
-    elCustomDrawer.hidden = true;
-  });
-
-  $('cf-share-deck')?.addEventListener('click', async () => {
-    const list = elCustomTextarea.value.trim() ? saveCustomFromTextarea() : state.customWords;
-    if (!list.length) {
-      elCustomTextarea.focus();
-      return;
-    }
-    const token = encodeDeck(list);
-    const shareUrl = `${window.location.origin}${window.location.pathname}?deck=${token}`;
-    try {
-      window.history.replaceState(null, '', `?deck=${token}`);
-      await navigator.clipboard.writeText(shareUrl);
-      const btn = $('cf-share-deck');
-      const old = btn.textContent;
-      btn.textContent = `✓ ${UI.shareCopied || 'Share Link Copied!'}`;
-      setTimeout(() => { btn.textContent = old; }, 2200);
-    } catch (_) {
-      window.prompt('Copy your custom charades deck link:', shareUrl);
-    }
-  });
-
-  function clearCustomDeck() {
-    state.customWords = [];
-    state.useCustomOnly = false;
-    state.sharedLoaded = false;
-    if (elCustomTextarea) elCustomTextarea.value = '';
-    if (elSharedBanner) elSharedBanner.hidden = true;
-    try {
-      const cleanUrl = `${window.location.origin}${window.location.pathname}`;
-      window.history.replaceState(null, '', cleanUrl);
-    } catch (_) {}
-    persist();
-    updateMeta();
-    if (state.mode === 'wheel') loadWheelSlices();
-    else drawWords();
-  }
-  $('cf-custom-clear')?.addEventListener('click', clearCustomDeck);
-  $('cf-shared-exit')?.addEventListener('click', clearCustomDeck);
-
-  // Team controls
-  elTeamList?.addEventListener('click', (e) => {
-    const scoreBtn = e.target.closest('[data-score-delta]');
-    if (scoreBtn) {
-      const idx = Number(scoreBtn.dataset.idx);
-      const delta = Number(scoreBtn.dataset.scoreDelta);
-      state.teams[idx].score = Math.max(0, state.teams[idx].score + delta);
-      persist();
-      renderTeams();
-      return;
-    }
-    const row = e.target.closest('[data-team-idx]');
-    if (row && !e.target.matches('input')) {
-      state.activeTeamIndex = Number(row.dataset.teamIdx);
-      renderTeams();
-    }
-  });
-  elTeamList?.addEventListener('input', (e) => {
-    if (e.target.matches('[data-team-name]')) {
-      const idx = Number(e.target.dataset.teamName);
-      state.teams[idx].name = e.target.value;
-      persist();
-    }
-  });
-
-  $('cf-next-team')?.addEventListener('click', advanceNextTeam);
-  $('cf-add-team')?.addEventListener('click', () => {
-    if (state.teams.length >= 4) return;
-    state.teams.push({ id: `t${Date.now()}`, name: `Team ${state.teams.length + 1}`, score: 0 });
-    persist();
-    renderTeams();
-  });
-  $('cf-reset-scores')?.addEventListener('click', () => {
-    state.teams.forEach(t => { t.score = 0; });
-    state.activeTeamIndex = 0;
-    state.history = [];
-    state.roundHistory = [];
-    resetTimer();
-    persist();
-    renderTeams();
-    renderHistory();
-  });
-
-  // Keyboard shortcuts
-  document.addEventListener('keydown', (e) => {
-    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
-    if (e.code === 'Space') {
-      e.preventDefault();
-      if (state.mode === 'wheel') spinWheel();
-      else drawWords();
-    } else if (e.key === 'Escape') {
-      if (elFsOverlay && !elFsOverlay.hidden) elFsOverlay.hidden = true;
-      if (elSummaryModal && !elSummaryModal.hidden) elSummaryModal.hidden = true;
-    }
-  });
-
-  // Initial render
-  if (elSoundBtn) elSoundBtn.textContent = state.soundOn ? `🔊 ${UI.soundOn || 'Sound On'}` : `🔇 ${UI.soundOff || 'Muted'}`;
-  if (state.sharedLoaded && elSharedBanner) elSharedBanner.hidden = false;
-  renderCategories();
-  renderTeams();
-  renderHistory();
-  renderTimer();
-  updateMeta();
-  drawWords(1);
-  applyModeUI();
+  // Start: the saved card, or the one already printed in the page if it belongs to this deck.
+  $('cf-shared').hidden = !shared.length;
+  const inside = new Set(pool().map(w => w.text)), printed = $('cf-word').textContent;
+  V.cur = V.cur.filter(w => inside.has(w));
+  if (V.cur.length !== Math.min(V.many, inside.size)) V.cur = V.many === 1 && inside.has(printed) && !used.has(printed) ? [printed] : take(V.many).map(w => w.text);
+  if (V.mode === 'wheel') refill();
+  paint(); route();
+  if (token !== null && !shared.length) toast(UI.badDeck);
+  document.fonts?.ready.then(() => { paintCard(); if (V.mode === 'wheel') drawWheel(); });
+  $('cf-game').classList.add('ready');
 })();
