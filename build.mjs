@@ -113,7 +113,7 @@ function navLinks(lang) {
 }
 
 const DECK_LINKS = [
-  ['/', 'Charades Generator'], ['/charades-wheel/', 'Charades Spin Wheel'], ['/online-charades-generator/', 'Online Charades Generator'],
+  ['/', 'Charades Generator'], ['/charades-wheel/', 'Charades Spin Wheel'], ['/online-charades-generator/', 'Charades Game Generator'],
   ['/kids-charades-generator/', 'Kids Charades Generator'], ['/movies-charades-generator/', 'Movie Charades Generator'], ['/disney-cartoon-charades/', 'Disney & Cartoon Charades'],
   ['/songs-books-charades/', 'Songs & Books Charades'], ['/bible-charades-generator/', 'Bible Charades Generator'], ['/holiday-new-year-charades/', 'Christmas & New Year Charades'],
   ['/hard-charades-for-adults/', 'Hard Charades for Adults'], ['/funny-charades-words/', 'Funny Charades Words'], ['/animal-charades-generator/', 'Animal Charades Generator'],
@@ -397,7 +397,7 @@ const deckOf = page => [page.defaultCategories === 'all' ? CATEGORIES.map(c => c
 /** Tile colour and one line for every topic page. */
 const TILES = Object.fromEntries([
   ['charades-wheel', 'tricky', 'Charades Spin Wheel', 'Spin for a word, or spin topics with everyone watching.'],
-  ['online-charades-generator', 'actions', 'Online Charades Generator', 'All 16 topics, ready for the living room or a video call.'],
+  ['online-charades-generator', 'actions', 'Charades Game Generator', 'Teams, timer and scoreboard, for the living room or a video call.'],
   ['kids-charades-generator', 'kids', 'Kids Charades Generator', `${countOf(['kids', 'animals', 'disney', 'school'])} family-safe animals, Disney and school words for ages 5–12.`],
   ['movies-charades-generator', 'movies', 'Movie Charades Generator', `${countOf(['movies', 'disney'])} films and TV shows, from easy classics to hard cinephile picks.`],
   ['disney-cartoon-charades', 'disney', 'Disney & Cartoon Charades', `${countOf(['disney'])} animated heroes, Pixar films, Bluey, SpongeBob and anime hits.`],
@@ -455,7 +455,13 @@ function buildSpecialtyPage(page) {
   const deck = WORDS_EN.filter(w => cats.includes(w[1]) && (diff === 'all' || w[2] === diff));
   // A few words from every topic on the page, not just the first one.
   const sample = level => cats.flatMap(c => deck.filter(w => w[1] === c && w[2] === level).map((w, i) => [i, w])).sort((a, b) => a[0] - b[0]).slice(0, 10).map(x => x[1]);
-  const columns = ['easy', 'medium', 'hard'].map(l => [I18N.en.ui[l], sample(l)]).filter(([, list]) => list.length);
+  const levels = pick => `<div class="levels">${['easy', 'medium', 'hard'].map(l => [I18N.en.ui[l], pick(l)]).filter(([, list]) => list.length).map(([name, list]) => `
+        <div><h3>${name}</h3><ul>${list.map(w => `<li><b>${esc(w[0])}</b> <span>${esc(w[3])}</span></li>`).join('')}</ul></div>`).join('')}
+      </div>`;
+  // Pages with `lists` show every word, one section per topic. The others show a sample.
+  const words = page.lists
+    ? page.lists.map(l => section('', l.title, l.text, levels(level => deck.filter(w => w[1] === l.cat && w[2] === level)))).join('')
+    : section('', `Sample Words in This Deck (${deck.length.toLocaleString('en-US')} Prompts)`, 'Draw them above, put them on the wheel, or print them as cards.', levels(sample));
   const at = SPECIALTY_PAGES.indexOf(page), others = [...SPECIALTY_PAGES.slice(at + 1), ...SPECIALTY_PAGES.slice(0, at)].slice(0, 6);
 
   const bodyHtml = `
@@ -464,9 +470,7 @@ function buildSpecialtyPage(page) {
       ${page.introParagraphs.map(p => `<p>${esc(p)}</p>`).join('\n      ')}
       <h2>${esc(page.tipsTitle)}</h2>
       <ul>${page.tips.map(tip => `<li>${esc(tip)}</li>`).join('')}</ul>
-    </section>${section('', `Sample Words in This Deck (${deck.length.toLocaleString('en-US')} Prompts)`, 'Draw them above, put them on the wheel, or print them as cards.', `<div class="levels">${columns.map(([name, list]) => `
-        <div><h3>${name}</h3><ul>${list.map(w => `<li><b>${esc(w[0])}</b> <span>${esc(w[3])}</span></li>`).join('')}</ul></div>`).join('')}
-      </div>`)}${renderFaq('Frequently Asked Questions', page.faqs)}${section('', 'Explore More Charades Generators', '', renderTiles(others.map(p => TILES[p.slug])))}`;
+    </section>${words}${renderFaq('Frequently Asked Questions', page.faqs)}${section('', 'Explore More Charades Generators', '', renderTiles(others.map(p => TILES[p.slug])))}`;
 
   return renderLayout({
     relPath,
@@ -731,7 +735,7 @@ function runBuild() {
   for (const page of SPECIALTY_PAGES) {
     const rel = `/${page.slug}/`;
     writePage(rel, buildSpecialtyPage(page));
-    allUrls.push({ rel, priority: '0.9', freq: 'weekly' });
+    allUrls.push({ rel, priority: '0.9', freq: 'weekly', lastmod: page.lastmod });
   }
 
   writePage('/how-to-play/', buildHowToPlayPage());
@@ -773,7 +777,7 @@ function runBuild() {
       ? '\n' + LOCALES.map(l => `    <xhtml:link rel="alternate" hreflang="${I18N[l].hreflang}" href="${absUrl(l === 'en' ? '/' : `/${l}/`)}"/>`).join('\n')
         + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${absUrl('/')}"/>`
       : '';
-    return `  <url>\n    <loc>${absUrl(u.rel)}</loc>\n    <lastmod>${LASTMOD}</lastmod>\n    <changefreq>${u.freq}</changefreq>\n    <priority>${u.priority}</priority>${alternates}\n  </url>`;
+    return `  <url>\n    <loc>${absUrl(u.rel)}</loc>\n    <lastmod>${u.lastmod ?? LASTMOD}</lastmod>\n    <changefreq>${u.freq}</changefreq>\n    <priority>${u.priority}</priority>${alternates}\n  </url>`;
   }).join('\n');
 
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${sitemapItems}\n</urlset>\n`;

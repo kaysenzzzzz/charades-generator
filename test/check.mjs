@@ -34,6 +34,13 @@ for (const s of SPECIALTY_PAGES) {
   for (const [m, a, plus] of txt.matchAll(/(\d[\d,]*)(\+?) (?:[\w&'-]+ ){0,3}(?:prompts|cards|words|stories|scenarios|songs|phrases)\b/g)) { const v = +a.replace(/,/g, ''); if (v < 40 || v === 120 || /seconds|20\d\d/.test(m)) continue; const okay = plus ? [n, total, WORDS_EN.length].some(k => k >= v && k < v * 1.25) : [n, total, WORDS_EN.length, ...CATEGORIES.map(c => count([c.id]))].includes(v); if (!okay) wrong.push([s.slug ?? s.path, m, n, total]); }
 }
 ok(!wrong.length, '专题页写的词数都对得上', wrong); ok(!/1,019/.test(Object.values(H).join('') + rd('llms.txt') + rd('llms-full.txt') + readFileSync(new URL('../README.md', import.meta.url), 'utf8')), '没有过期的总数 1,019');
+// 列出整副词库的专题页：每个词都在页面上，小标题写的数目对得上
+for (const s of SPECIALTY_PAGES.filter(x => ['songs-books-charades', 'disney-cartoon-charades'].includes(x.slug))) {
+  const h = H[`/${s.slug}/`], all = WORDS_EN.filter(w => s.defaultCategories.includes(w[1])), shown = [...h.matchAll(/<li><b>([^<]+)<\/b>/g)].map(m => m[1].replace(/&#39;/g, "'").replace(/&amp;/g, '&'));
+  const gone = all.filter(w => !shown.includes(w[0])).map(w => w[0]), heads = s.defaultCategories.map(c => (s.lists ?? []).find(l => l.cat === c)?.title ?? '');
+  ok(!gone.length && shown.length === all.length && heads.every((t, i) => t.includes(String(count([s.defaultCategories[i]])))), `${s.slug} 列全了 ${all.length} 个词`, { 缺: gone.length, 页上: shown.length, heads });
+}
+const game = H['/online-charades-generator/']; ok(/<title>[^<]*Charades Game Generator/.test(game) && /<h1[^>]*>[^<]*Charades Game Generator/.test(game) && !Object.values(H).some(h => />\s*Online Charades Generator\s*</.test(h)), '“在线版”页主打 charades game generator，站内链接文字一致');
 // 漏翻：其他语言页里不该出现英文界面词
 const flat = o => Object.values(o).flatMap(v => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? flat(v) : [])), en = flat(I18N.en.ui).concat(flat(I18N.en.sections)).filter(s => s.length > 6 && / /.test(s));
 for (const l of LOCALES.slice(1)) { const body = H[`/${l}/`].replace(/<script[\s\S]*?<\/script>/g, '').replace(/<footer[\s\S]*?<\/footer>/, ''); const hit = en.filter(s => body.includes(s)); const ks = o => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? ks(v).map(x => k + '.' + x) : [k])); const diff = ks(I18N.en.ui).filter(k => !ks(I18N[l].ui).includes(k) && !/nav\./.test(k)); ok(!hit.length && !diff.length, `${l} 没有漏翻`, { hit, diff }); }

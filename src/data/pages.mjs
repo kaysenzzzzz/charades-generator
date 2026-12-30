@@ -30,17 +30,18 @@ export const SPECIALTY_PAGES = [
   },
   {
     slug: 'online-charades-generator',
-    title: 'Online Charades Generator — 1,000+ Words, Timer & Teams',
-    description: 'Play charades online free with our instant online charades generator. 1,000+ words, 16 categories, spin wheel, 60s timer, custom deck links & team scores.',
-    h1: 'Online Charades Generator for Instant Play',
-    subtitle: 'Everything you need to host a live or video-call charades night right in your browser — no paper slips, no app install, and no repeats until the deck runs out.',
+    lastmod: '2026-12-30',
+    title: 'Free Charades Game Generator — Teams, Timer & Scoreboard',
+    description: 'Run a whole charades game in your browser: pick 2–4 teams, draw from 1,000+ words, start the timer and keep score. Free charades game generator, no app.',
+    h1: 'Online Charades Game Generator',
+    subtitle: 'Everything for a full game of charades on one screen: teams, words, timer and scoreboard. No paper slips, no app install, and no repeats until the deck runs out.',
     defaultMode: 'quick',
     defaultCategories: 'all',
     defaultDifficulty: 'all',
-    introTitle: 'Why Use an Online Charades Generator?',
+    introTitle: 'How to Run a Full Charades Game Here',
     introParagraphs: [
-      'Traditional charades requires tearing dozens of paper slips, brainstorming balanced words on the spot, and juggling a separate stopwatch app. An online charades generator replaces the bowl, timer, wheel, and scoreboard in one fast screen that works on phones, tablets, and laptops.',
-      'Whether your group is gathered around the living room or playing remotely over Zoom, FaceTime, or Discord, you can filter across 16 categories, start the audio countdown timer, and share custom inside-joke decks via a single URL.',
+      'Open Team Party above and choose 2, 3 or 4 teams. The actor takes the phone, taps Start Round and acts out one word after another: swipe right when the team guesses it, left to skip. After the buzzer, check the list of words, fix any mistakes and pass the phone to the next team. Tap Finish Game for the final scores.',
+      'The charades game generator replaces the bowl of paper slips, the stopwatch and the score sheet. Pick from 16 categories and three levels, set rounds from 30 to 120 seconds, or share a deck of your own inside jokes with a single link. It works on phones, tablets and laptops, in the living room or on a video call.',
     ],
     tipsTitle: 'Best Settings for Online & Video Call Charades',
     tips: [
@@ -51,7 +52,7 @@ export const SPECIALTY_PAGES = [
     ],
     faqs: [
       { q: 'Can we play online charades over Zoom or Google Meet?', a: 'Yes! The actor opens this page on their own phone, draws a word, mutes their microphone and acts on camera while teammates shout or type guesses.' },
-      { q: 'Does the online charades generator work offline after loading?', a: 'Yes, as long as you keep the page open. The words, timer, wheel and scores all run in your browser. Reloading the page needs a connection.' },
+      { q: 'Does the charades game generator work offline after loading?', a: 'Yes, as long as you keep the page open. The words, timer, wheel and scores all run in your browser. Reloading the page needs a connection.' },
       { q: 'How many players can join an online charades game?', a: 'Charades works best with 4 to 16 players split into 2, 3, or 4 teams right inside Team Party Mode.' },
     ],
   },
@@ -109,6 +110,7 @@ export const SPECIALTY_PAGES = [
   },
   {
     slug: 'disney-cartoon-charades',
+    lastmod: '2026-12-30',
     title: 'Disney & Cartoon Charades Generator — 75 Animated Hits',
     description: 'Free Disney and cartoon charades generator with 75 beloved animated characters, Pixar films, anime & family cartoons. Easy to Hard with hints & wheel.',
     h1: 'Disney & Cartoon Charades Generator',
@@ -127,6 +129,9 @@ export const SPECIALTY_PAGES = [
       'Mix Disney & Cartoons with Songs & Music so players can act out "Let It Go" and "Baby Shark" too!',
       'Keep Easy selected for younger Disney fans, or toggle Hard to unlock Studio Ghibli, Turning Red, and Gravity Falls.',
       'Play Team Party on a tablet: swipe right when your team guesses it, left to skip.',
+    ],
+    lists: [
+      { cat: 'disney', title: 'Disney & Cartoon Charades List: 75 Characters, Movies & Shows', text: 'Every character, film and show in this deck, with one way to act it out.' },
     ],
     faqs: [
       { q: 'Which cartoons and studios are covered?', a: 'Classic fairy-tale animations, Pixar favorites (Up, Inside Out, Coco, WALL-E), modern kids favorites (Bluey, Peppa Pig, PAW Patrol), and iconic anime (Totoro, Pikachu, Naruto).' },
@@ -160,6 +165,7 @@ export const SPECIALTY_PAGES = [
   },
   {
     slug: 'songs-books-charades',
+    lastmod: '2026-12-30',
     title: 'Song & Book Charades Generator — 150 Hits & Fairy Tales',
     description: 'Free song and book charades generator featuring 150 famous songs, pop anthems, fairy tales & classic novels. Built-in timer, spin wheel & team scores.',
     h1: 'Songs, Music & Books Charades Generator',
@@ -177,6 +183,10 @@ export const SPECIALTY_PAGES = [
       'For a Song: pretend to sing silently into an invisible handheld microphone before holding up word-count fingers.',
       'For a Book: press palms together and open them like turning pages of a hardcover novel.',
       'Break long titles down one word at a time and use the ear-tug gesture for "Sounds Like" rhymes.',
+    ],
+    lists: [
+      { cat: 'songs', title: 'Songs for Charades: 75 Song Ideas', text: 'Every song in this deck, from nursery rhymes to stadium rock, with one way to act it out.' },
+      { cat: 'books', title: 'Books for Charades: 75 Book & Fairy Tale Ideas', text: 'Every book and story in this deck, from picture books to classic novels.' },
     ],
     faqs: [
       { q: 'Are kids nursery rhymes and fairy tales included?', a: 'Yes! Select Easy difficulty to play Baby Shark, Twinkle Twinkle Little Star, The Three Little Pigs, and Jack and the Beanstalk.' },
